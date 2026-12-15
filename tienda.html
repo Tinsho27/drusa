@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tienda · Drusa</title>
+<meta name="description" content="Explora todos los aromas, velas, difusores y home sprays de Drusa.">
+<meta name="theme-color" content="#E9E9E9">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,500;1,500&family=Poiret+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="js/products.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<header>
+ <a class="brand" href="index.html" aria-label="Drusa, volver al inicio"><span class="nav-logo" aria-hidden="true">DRÛSA</span></a>
+ <nav aria-label="Principal"><a href="index.html">Inicio</a><a href="#tienda" aria-current="page">Tienda</a></nav>
+ <div class="header-actions"><a class="account-link" href="cuenta.html">Mi cuenta</a><button id="open-cart" class="cart-button">Bolsa <span id="cart-count" hidden>0</span></button></div>
+</header>
+<main>
+ <section class="store-intro">
+  <p class="eyebrow">Colección Drusa</p>
+  <h1>Encuentra tu próximo aroma.</h1>
+  <p>Explora los formatos, elige el aroma que acompaña tu momento y agrégalo a tu bolsa.</p>
+ </section>
+ <section class="cats" id="categorias">
+  <h2>Explora por categoría.</h2>
+  <div class="cat-grid" id="cat-grid"></div>
+ </section>
+ <section class="shop" id="tienda">
+  <div class="section-heading"><h2>Todos los productos.</h2><span id="result-count"></span></div>
+  <div class="toolbar">
+   <div class="filters" role="group" aria-label="Categorías"></div>
+   <label class="search"><span class="sr-only">Buscar producto, aroma o sensación</span><input id="search" type="search" placeholder="Busca un aroma…"></label>
+  </div>
+  <div id="products" class="products" role="region" aria-label="Todos los productos"></div>
+  <p id="empty" hidden>No encontramos ese aroma. Prueba con otra palabra, por ejemplo «cítrico» o «rosas».</p>
+ </section>
+ <section class="ship" id="envio" hidden><h2>Pide desde tu casa</h2><p></p><a class="button" href="#tienda">Ver colección</a></section>
+</main>
+<footer>
+ <div class="foot-grid">
+  <div><a class="brand footer-brand" href="index.html" aria-label="Drusa, volver al inicio"><span class="nav-logo" aria-hidden="true">DRÛSA</span></a>
+   <p>Aromas que acompañan tus momentos cotidianos.</p></div>
+  <div><h3>Contacto</h3><div class="foot-links" id="contact-list"></div></div>
+  <div><h3>Información</h3><div class="foot-links"><a href="politicas.html#terminos">Términos y condiciones</a><a href="politicas.html#devoluciones">Devoluciones y reembolsos</a><a href="politicas.html#privacidad">Política de privacidad</a><a href="cuenta.html">Mi cuenta</a><a href="admin.html">Administración</a></div></div>
+ </div>
+ <p class="foot-note">Precios en pesos chilenos. Disponibilidad y despacho por confirmar.</p>
+</footer>
+<a id="wa" class="wa" target="_blank" rel="noopener" hidden>Escríbenos por WhatsApp</a>
+<dialog id="product-dialog" aria-labelledby="product-dialog-title">
+ <button id="close-product-dialog" class="product-dialog-close" type="button" aria-label="Cerrar información del producto">×</button>
+ <div id="product-dialog-content"></div>
+</dialog>
+<dialog id="cart" aria-labelledby="cart-title">
+ <div class="cart-header"><h2 id="cart-title">Tu bolsa</h2><button id="close-cart" class="icon-button" aria-label="Cerrar bolsa">×</button></div>
+ <div id="cart-items"></div>
+ <div class="cart-bottom">
+  <p class="total">Subtotal <strong id="subtotal"></strong></p>
+  <p class="muted">Despacho y disponibilidad por confirmar.</p>
+  <button id="checkout" class="button">Revisar pedido</button>
+  <div id="order-summary" hidden>
+   <h3>Resumen</h3><pre id="order-text"></pre>
+   <label class="field">Nombre<input id="cust-name" autocomplete="name"></label>
+   <label class="field">WhatsApp o correo<input id="cust-contact" autocomplete="email"></label>
+   <button id="send-order" class="button">Enviar pedido</button>
+  </div>
+  <p id="order-done" class="done" hidden></p>
+  <p class="muted">Modo demostración: el pedido se guarda solo en este navegador. Aún no hay pagos ni envíos.</p>
+ </div>
+</dialog>
+<p id="toast" role="status" aria-live="polite"></p>
+</body>
+</html>
