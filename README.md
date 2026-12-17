@@ -43,6 +43,8 @@ El servidor Node.js entrega las páginas de la tienda y expone una API REST bajo
 
 ## Despliegue
 
+**[Visitar la tienda DRUSA](https://drusa.vercel.app)**
+
 La aplicación está publicada en Vercel. Las solicitudes a `/api/` se redirigen al backend según la configuración de [vercel.json](vercel.json).
 
 ## Pruebas funcionales
