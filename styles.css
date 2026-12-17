@@ -293,3 +293,14 @@ td select{width:auto;padding:7px 10px}
  .account-footer{gap:14px;padding:22px 6%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.featured-window{overflow-x:auto}}
+
+/* Paso "Pagar" de la bolsa: pantalla de espera de Webpay (sin cobro ni pedido). */
+.payment-pending{padding-top:25px}
+.payment-pending p{font-size:14px}
+.pending-status{display:inline-flex;align-items:center;gap:10px;background:var(--bg2);border-radius:10px;padding:10px 14px;margin:6px 0 22px}
+.pending-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:pending-pulse 1.6s ease-in-out infinite}
+@keyframes pending-pulse{50%{opacity:.25}}
+.payment-pending .button{width:100%;margin-top:14px}
+#pay{width:100%;margin-top:10px;background:transparent;color:var(--accent);border:1px solid var(--accent)}
+#pay:hover{background:var(--bg2);color:var(--accent-d)}
+@media(prefers-reduced-motion:reduce){.pending-dot{animation:none}}

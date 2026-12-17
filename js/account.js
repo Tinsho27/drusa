@@ -1,133 +1,126 @@
-// Solo demostración local. Este perfil no autoriza operaciones del servidor.
+// Cuenta de cliente de cuenta.html: registro, inicio y cierre de sesión contra el servidor (API /api/users/*).
 (() => {
-  'use strict';
-  const byId = id => document.getElementById(id);
-  const tabs = [...document.querySelectorAll('[data-account-view]')];
-  const sessionKey = 'drusa.demo.session.v1';
-  const userKey = email => 'drusa.demo.user.v1:' + email;
-  const message = byId('account-message');
-  let busy = false;
+ 'use strict';
+ const $ = s => document.querySelector(s);
+ if (!$('#login-form')) return;
 
-  function notify(text = '', error = false) {
-    message.textContent = text;
-    message.dataset.error = String(error);
-    message.hidden = !text;
+ const KEY = 'drusa-session-v1';
+ // Vacío = mismo origen (en Vercel, /api/* se reenvía al backend desde vercel.json).
+ const API = String(window.DRUSA_API_BASE || '').replace(/\/$/, '');
+ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+ const LABELS = { name: 'Nombre', email: 'Correo', password: 'Contraseña' };
+
+ function readSession() {
+  try {
+   const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+   if (s && s.role === 'user' && typeof s.token === 'string' && Date.parse(s.expiresAt) > Date.now()) {
+    return { role: 'user', token: s.token, name: String(s.name || ''), email: String(s.email || ''), expiresAt: s.expiresAt };
+   }
+  } catch { /* sin almacenamiento disponible */ }
+  return null;
+ }
+ let session = readSession();
+ function setSession(next) {
+  session = next;
+  try { next ? localStorage.setItem(KEY, JSON.stringify(next)) : localStorage.removeItem(KEY); } catch { /* la sesión dura mientras la página siga abierta */ }
+  render();
+ }
+
+ function message(text, isError = true) {
+  const box = $('#account-message');
+  box.hidden = !text;
+  box.textContent = text || '';
+  box.dataset.error = String(isError);
+ }
+
+ function showView(view) {
+  const login = view === 'login';
+  $('#login-tab').setAttribute('aria-selected', String(login));
+  $('#register-tab').setAttribute('aria-selected', String(!login));
+  $('#login-panel').hidden = !login;
+  $('#register-panel').hidden = login;
+  message('');
+ }
+
+ function render() {
+  $('#account-auth').hidden = Boolean(session);
+  $('#account-profile').hidden = !session;
+  if (session) {
+   // textContent: los datos del servidor nunca se insertan como HTML.
+   $('#profile-name').textContent = session.name.split(/\s+/)[0] || 'cliente';
+   $('#profile-name-detail').textContent = session.name;
+   $('#profile-email').textContent = session.email;
   }
+ }
 
-  function select(view) {
-    if (busy) return;
-    notify();
-    for (const tab of tabs) {
-      const active = tab.dataset.accountView === view;
-      tab.setAttribute('aria-selected', String(active));
-      tab.tabIndex = active ? 0 : -1;
-      byId(tab.getAttribute('aria-controls')).hidden = !active;
-      if (!active) byId(tab.dataset.accountView + '-form').reset();
-    }
+ async function request(path, { method = 'GET', body, token } = {}) {
+  let response;
+  try {
+   response = await fetch(API + path, {
+    method,
+    headers: { ...(body && { 'Content-Type': 'application/json' }), ...(token && { Authorization: `Bearer ${token}` }) },
+    body: body && JSON.stringify(body),
+   });
+  } catch { return { status: 0, data: null }; }
+  let data = null;
+  try { data = await response.json(); } catch { /* respuesta sin JSON */ }
+  return { status: response.status, data };
+ }
+
+ function errorText(result) {
+  if (result.status === 0) return 'No pudimos conectar con el servidor. Intenta de nuevo en unos minutos.';
+  const error = result.data && result.data.error;
+  if (error && error.details && typeof error.details === 'object') {
+   const parts = Object.entries(error.details).map(([key, text]) => `${LABELS[key] || key}: ${text}`);
+   if (parts.length) return parts.join(' ');
   }
+  if (error && error.message) return error.message;
+  return result.status === 404 || result.status >= 500 ? 'El servicio de cuentas no está disponible por ahora.' : 'Ocurrió un error inesperado. Intenta de nuevo.';
+ }
 
-  for (const tab of tabs) {
-    tab.onclick = () => select(tab.dataset.accountView);
-    tab.onkeydown = event => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      const next = event.key === 'Home' ? tabs[0] : event.key === 'End'
-        ? tabs[1] : tabs.find(item => item !== tab);
-      next.click();
-      next.focus();
-    };
-  }
+ // El botón queda deshabilitado mientras se espera la respuesta, para evitar envíos dobles.
+ async function run(form, work) {
+  const button = form.querySelector('[type="submit"]');
+  button.disabled = true;
+  message('Un momento…', false);
+  try { await work(); } finally { button.disabled = false; }
+ }
 
-  function render(user) {
-    byId('account-auth').hidden = !!user;
-    byId('account-profile').hidden = !user;
-    byId('profile-name').textContent = user?.name || '';
-    byId('profile-name-detail').textContent = user?.name || '';
-    byId('profile-email').textContent = user?.email || '';
-    byId('login-form').reset();
-    byId('register-form').reset();
-    notify();
-  }
+ function start(form, data) {
+  setSession({ role: 'user', token: data.token, name: data.user.name, email: data.user.email, expiresAt: data.expiresAt });
+  form.reset();
+  message('');
+ }
 
-  // PBKDF2 con sal aleatoria independiente para cada registro.
-  async function derive(password, salt) {
-    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password),
-      'PBKDF2', false, ['deriveBits']);
-    const bits = await crypto.subtle.deriveBits({
-      name: 'PBKDF2', hash: 'SHA-256', iterations: 600000, salt: new Uint8Array(salt)
-    }, key, 256);
-    return btoa(String.fromCharCode(...new Uint8Array(bits)));
-  }
-
-  const read = email => JSON.parse(localStorage.getItem(userKey(email)));
-  const storageError = () => notify('No pudimos acceder a los datos de prueba. Revisa el almacenamiento del navegador.', true);
-
-  async function submit(event) {
-    event.preventDefault();
-    if (busy) return;
-    const form = event.currentTarget;
-    const register = form.id === 'register-form';
-    const prefix = register ? 'register-' : 'login-';
-    const email = byId(prefix + 'email').value.trim().toLowerCase();
-    const password = byId(prefix + 'password').value;
-    const name = byId('register-name').value.trim();
-    if (!window.crypto?.subtle) return notify('Abre la página con HTTPS o en localhost para usar las cuentas de prueba.', true);
-    if (register && name.length < 2) return notify('Escribe un nombre de al menos dos caracteres.', true);
-    if (register && password !== byId('register-confirm').value) return notify('Las contraseñas no coinciden.', true);
-
-    busy = true;
-    const controls = [...tabs, ...form.elements];
-    controls.forEach(control => control.disabled = true);
-    notify('Un momento…');
-    try {
-      let user = read(email);
-      if (register) {
-        const duplicate = () => notify('Este correo ya está registrado en este navegador. Inicia sesión.', true);
-        if (user) return duplicate();
-        const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)));
-        user = { name, email, salt, hash: await derive(password, salt) };
-        if (read(email)) return duplicate();
-        localStorage.setItem(userKey(email), JSON.stringify(user));
-      } else if (!user || user.email !== email || await derive(password, user.salt) !== user.hash) {
-        return notify('Correo o contraseña incorrectos.', true);
-      }
-      sessionStorage.setItem(sessionKey, email);
-      render(user);
-      byId('logout').focus();
-    } catch {
-      storageError();
-    } finally {
-      busy = false;
-      controls.forEach(control => control.disabled = false);
-    }
-  }
-
-  byId('login-form').onsubmit = submit;
-  byId('register-form').onsubmit = submit;
-  byId('logout').onclick = () => {
-    render(null);
-    select('login');
-    byId('login-email').focus();
-    try {
-      sessionStorage.removeItem(sessionKey);
-      notify('Sesión cerrada.');
-    } catch {
-      storageError();
-    }
-  };
-
-  select('login');
-  function restore() {
-    try {
-      const email = sessionStorage.getItem(sessionKey);
-      render(email ? read(email) : null);
-    } catch {
-      render(null);
-      storageError();
-    }
-  }
-  restore();
-  window.addEventListener('pageshow', event => {
-    if (event.persisted) restore();
+ $('#login-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const email = $('#login-email').value.trim(), password = $('#login-password').value;
+  if (!EMAIL_RE.test(email) || !password) return message('Ingresa tu correo y tu contraseña.');
+  run(form, async () => {
+   const result = await request('/api/users/login', { method: 'POST', body: { email, password } });
+   if (result.status === 200) start(form, result.data); else message(errorText(result));
   });
+ });
+
+ $('#register-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const name = $('#register-name').value.trim(), email = $('#register-email').value.trim(), password = $('#register-password').value;
+  if (!name) return message('Ingresa tu nombre.');
+  if (!EMAIL_RE.test(email)) return message('Ingresa un correo válido.');
+  if (password.length < 10) return message('La contraseña debe tener al menos 10 caracteres.');
+  if (password !== $('#register-confirm').value) return message('Las contraseñas no coinciden.');
+  run(form, async () => {
+   const result = await request('/api/users/register', { method: 'POST', body: { name, email, password } });
+   if (result.status === 201) start(form, result.data); else message(errorText(result));
+  });
+ });
+
+ $('#logout').addEventListener('click', () => { setSession(null); showView('login'); });
+ document.querySelectorAll('[data-account-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.accountView)));
+
+ render();
+ // Si la sesión guardada ya no vale en el servidor se descarta (sin conexión, se conserva).
+ if (session) request('/api/users/me', { token: session.token }).then(result => { if (result.status === 401) setSession(null); });
 })();

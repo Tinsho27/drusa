@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="styles.css">
 <script src="js/products.js" defer></script>
 <script src="js/app.js" defer></script>
+<script src="js/payment.js" defer></script>
 </head>
 <body>
 <header>
@@ -65,10 +66,19 @@
    <label class="field">Nombre<input id="cust-name" autocomplete="name"></label>
    <label class="field">WhatsApp o correo<input id="cust-contact" autocomplete="email"></label>
    <button id="send-order" class="button">Enviar pedido</button>
+   <button id="pay" class="button" type="button">Pagar <span aria-hidden="true">→</span></button>
   </div>
   <p id="order-done" class="done" hidden></p>
   <p class="muted">Modo demostración: el pedido se guarda solo en este navegador. Aún no hay pagos ni envíos.</p>
  </div>
+<section id="payment-pending" class="payment-pending" hidden aria-live="polite">
+ <p class="eyebrow">Estado del pago</p><h3>Esperando Webpay</h3>
+ <p class="pending-status"><span class="pending-dot" aria-hidden="true"></span>Integración con Webpay pendiente</p>
+ <p class="total">Subtotal <strong id="pending-subtotal"></strong></p>
+ <p>Estamos terminando de conectar el pago con Webpay. Por ahora no se realiza ningún cobro, no se registra el pedido y no se descuenta stock.</p>
+ <p class="muted">Tu bolsa sigue guardada.</p>
+ <button id="back-to-cart" class="button" type="button">Volver a mi bolsa</button>
+</section>
 </dialog>
 <p id="toast" role="status" aria-live="polite"></p>
 </body>

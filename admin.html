@@ -19,9 +19,10 @@
 <main class="admin-main">
  <section id="login" class="login" hidden>
   <h1>Ingresar</h1><p class="muted">Espacio para gestionar productos, aromas, precios y pedidos.</p>
-  <div class="warn"><strong>Modo demostración.</strong> Este acceso no protege datos reales: cualquiera con el código fuente puede verlo. Antes de publicar hay que conectar autenticación en el servidor.</div>
-  <form id="login-form"><label class="field">Código de acceso<input id="code" type="password" autocomplete="current-password" required></label>
-  <button class="button" type="submit">Entrar</button><p id="login-error" class="err" role="alert" hidden>Código incorrecto.</p></form>
+  <div class="warn"><strong>Acceso del equipo.</strong> Ingresa con tu correo y contraseña de administrador.</div>
+  <form id="login-form"><label class="field">Correo<input id="email" type="email" autocomplete="username" maxlength="150" required></label>
+  <label class="field">Contraseña<input id="code" type="password" autocomplete="current-password" maxlength="200" required></label>
+  <button class="button" type="submit">Entrar</button><p id="login-error" class="err" role="alert" hidden>Correo o contraseña incorrectos.</p></form>
  </section>
  <section id="panel" hidden>
   <div class="a-bar">
