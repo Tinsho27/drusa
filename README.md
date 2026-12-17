@@ -1,71 +1,78 @@
-# Drusa · tienda (base de frontend)
+# DRUSA – Plataforma de comercio electrónico
 
-HTML, CSS y JavaScript puros: no requiere Node ni compilación. Abre `index.html` en el navegador (o la carpeta en VS Code). Las tipografías (Playfair Display y DM Sans) se cargan desde Google Fonts; sin internet se usan Georgia y la fuente del sistema.
+DRUSA es una tienda web de productos aromáticos. Permite explorar velas, difusores y sprays, comparar formatos y precios en pesos chilenos (CLP) y preparar un pedido. El proyecto también incluye cuentas de clientes y un panel de administración.
 
-## Archivos
-- `index.html`: inicio, vista previa en carrusel, esencia y bolsa.
-- `tienda.html`: catálogo completo con filtros, búsqueda y bolsa.
-- `cuenta.html`: registro e inicio de sesión de clientes en modo demostración.
-- `styles.css`: paleta violeta, lavanda y gris; diseños adaptables a celular.
-- `js/products.js`: productos, descripciones, modo de uso, aromas (cada uno con su descripción), formatos y precios.
-- `js/app.js`: carrusel de inicio, filtros, búsqueda, selección de aroma y formato, bolsa y almacenamiento local.
-- `js/account.js`: registro, inicio y cierre de sesión de demostración.
-- `assets/`: fotos del PDF.
+**Estado del proyecto.** Las cuentas y la consulta de pedidos administrativos utilizan una API. El envío de pedidos desde la tienda todavía funciona de forma local. Por eso, un pedido creado en la bolsa no aparece en el panel de administración ni genera un cobro.
 
-## Qué cambió
-- Marca corregida a **Drusa** (las etiquetas dicen DRÛSA; antes decía "Prōsa").
-- Cada producto tiene descripción, frase corta y "Cómo usarlo".
-- Cada aroma tiene su propia descripción, que cambia al elegirlo.
-- La búsqueda también encuentra por sensación: "cítrico", "madera", "flores", "dormir".
-- Subtítulo del hero con buen contraste, botón principal más visible, degradado bajo la foto, tamaño mínimo de texto 14 px.
-- Contador de la bolsa oculto cuando está en 0. Sin enlace "Administración".
-- Filas alternadas (foto/texto) como en el catálogo PDF, en vez de tarjetas idénticas.
+## Objetivos
 
-## Qué investigué
-- Cuidado de velas de soya (coincide en varias fuentes): primera quema hasta derretir toda la superficie (2 a 3 horas), recortar la mecha a ~5 mm, no más de 4 horas seguidas, sin corrientes de aire, dejar de usar con ~5 mm de cera.
-- Precios en Chile: velas de soya en grandes tiendas rondan $9.000 a $15.000, así que $10.900 está en rango. Home sprays de 250 ml también se venden en el mercado, por lo que conviene que Drusa se distinga por sus aromas y su historia, no por el precio.
-- No encontré información pública de la marca Drusa en la búsqueda; todo el texto parte del PDF y de las fotos.
+El objetivo general es digitalizar la venta de productos aromáticos de DRUSA y facilitar la gestión de su catálogo y sus pedidos.
 
-## Por confirmar con la clienta (importante)
-1. **Notas reales de cada aroma.** El PDF solo da nombres. Para aromas con nombre de ingrediente (Home Spray, difusores, varillas) describí el carácter típico del ingrediente. Para los de intención (Aura Spray, velas) escribí textos evocadores, sin afirmar ingredientes. Reemplazar por la fórmula real.
-2. **"A MAR":** ¿es "Amar" o "A Mar"? La descripción es neutra a propósito.
-3. **Foto del Home Spray** muestra el aroma "Leveza", que en el PDF figura en Aura Spray, no en Home Spray. **Foto del difusor** dice "Protección", que no está en su lista de aromas. ¿Faltan aromas o son fotos de referencia?
-4. **Cristales de la vela y del difusor:** tipo de piedra y si se retiran antes de encender (escribí que sí, por seguridad).
-5. **Modo de uso del difusor y las varillas:** es genérico; confirmar con el envase.
-6. **Seguridad de uso:** si el Aura Spray se puede usar sobre telas o piel, y duración de las velas en horas.
-7. **Flores de Bach:** la etiqueta lo dice, pero no escribí ningún beneficio de salud. Mejor no prometer efectos terapéuticos.
-8. Moneda y vigencia de precios, despacho, retiro, cambios, contacto. Para vender en Chile, revisar con un profesional las reglas de comercio electrónico (precios con IVA incluido, derecho de retracto, información de contacto).
+Los objetivos específicos son los siguientes.
 
-## Pendiente para producción
-Pagos, pedidos, stock real, despacho y panel administrativo (que debe vivir en una ruta protegida, no en el menú público). Acordar un `variantId` estable por producto, aroma y formato antes de conectar la API.
+- Facilitar la búsqueda de productos por nombre, categoría y aroma.
+- Permitir que el cliente elija un aroma y un formato, consulte el precio y revise el subtotal antes de enviar su pedido.
+- Gestionar el registro y el acceso de clientes mediante el servidor.
+- Permitir al administrador consultar pedidos y actualizar su estado.
 
-## Revisión manual
-- Aura Spray: cambiar de 100 ml a 250 ml cambia el precio.
-- Elegir otro aroma cambia la descripción.
-- Agregar la misma variante dos veces suma cantidad; otro aroma crea otra línea.
-- Buscar "sandalo" muestra Home Spray; buscar "citrico" muestra difusores y varillas.
-- Recargar conserva la bolsa. Tab y Escape funcionan en la bolsa.
-- Revisar a 375 px y 1440 px.
+## Arquitectura y tecnologías
 
----
-## Rediseño y administración (versión 2)
-- **Paleta:** verde pastel a crema (#EEF1DE, #E4EAD4, #DBE3CC, #D0D9C1) con verde profundo `#4D6A43` para botones y texto.
-- **Estructura:** header fijo con logo y menú, hero con fondo degradado y foto, sección "Cómo elegir" con pasos numerados, tarjetas con borde, pie con enlaces.
-- **Administración:** `admin.html` (enlace discreto en el pie de la tienda). Código de acceso de demostración: `drusa2026` (se cambia en `js/admin.js`, constante `ADMIN_CODE`).
-  - **Resumen:** pedidos, pendientes, ventas y aromas agotados.
-  - **Productos:** mostrar u ocultar, editar precios, marcar aromas agotados, editar descripciones, agregar o quitar aromas. Exportar catálogo (JSON) y restablecer.
-  - **Pedidos:** lista con estado (Pendiente, Confirmado, Entregado, Cancelado) y eliminar.
-- **Tienda:** el cliente deja nombre y contacto y envía el pedido; los aromas agotados aparecen tachados y no se pueden agregar.
+El servidor Node.js entrega las páginas de la tienda y expone una API REST bajo `/api`. El frontend utiliza HTML, CSS y JavaScript sin una etapa de compilación. El backend se conecta a PostgreSQL mediante el controlador `pg` y admite una base alojada en Supabase.
 
-### Límites importantes
-- **Sin servidor no hay seguridad real.** El código de acceso es solo una puerta de demostración. Todo (catálogo editado y pedidos) se guarda en el navegador de quien lo usa: el panel solo ve los pedidos hechos en ese mismo navegador. Para uso real se necesita backend con autenticación, base de datos y control de stock.
-- **Cuentas de cliente:** `cuenta.html` permite registrarse y entrar en el mismo navegador. La contraseña se guarda como hash con salt, pero esto no reemplaza autenticación del servidor; no uses contraseñas reales ni reutilizadas.
-- Los datos de clientes (nombre y contacto) son datos personales: antes de recibirlos de verdad, definir política de privacidad y dónde se guardan.
-- El texto del paso 4 ("Confirmamos disponibilidad y despacho contigo") asume ese proceso: confirmar con la clienta.
+| Módulo | Funciones | Origen y almacenamiento de datos |
+| --- | --- | --- |
+| Inicio y tienda | Carrusel, categorías, búsqueda y selección de variantes | Catálogo de `js/products.js` con cambios locales del navegador |
+| Bolsa | Agrupación por producto, aroma y formato, cantidades y subtotal | `localStorage` |
+| Cuentas de clientes | Registro, inicio de sesión, consulta del perfil y cierre de sesión | API de usuarios y sesión en el navegador |
+| Administración | Acceso de administradores, consulta de pedidos y cambio de estado | API de administración y PostgreSQL |
+| Edición del catálogo | Cambios de precios, descripciones y disponibilidad de aromas | Almacenamiento local del navegador |
+| Pago | Vista previa del paso de pago | Integración con Webpay pendiente |
 
----
-## Versión 3: ideas tomadas de raizaaromas.cl
-Solo se tomó la estructura (no textos, fotos ni marca): categorías visuales redondas que filtran la colección, botón flotante de WhatsApp, franja de envío y pie con contacto y políticas.
-- **Datos del negocio:** completa el objeto `SITE` al inicio de `js/products.js` (WhatsApp, correo, Instagram, Facebook y texto de envío). Lo que dejes vacío no aparece. No escribas "envío a todo Chile" si no es cierto.
-- **Políticas:** `politicas.html` es un borrador con lo que debe decir cada sección (términos, devoluciones, privacidad). Hay que completarlo y revisarlo con un profesional.
-- **No incluido a propósito:** testimonios (deben ser de clientes reales y autorizados), suscripción por correo (requiere backend y política de privacidad) y packs por momento (decisión comercial de Drusa).
+## Estructura del repositorio
+
+| Ruta | Responsabilidad |
+| --- | --- |
+| [index.html](index.html) y [tienda.html](tienda.html) | Inicio y catálogo interactivo |
+| [cuenta.html](cuenta.html) y [admin.html](admin.html) | Acceso de clientes y administración |
+| [politicas.html](politicas.html) | Borrador de políticas comerciales y de privacidad |
+| [styles.css](styles.css) y [assets/](assets/) | Estilos adaptables e imágenes |
+| [js/products.js](js/products.js) y [js/app.js](js/app.js) | Datos iniciales, filtros, variantes, bolsa y pedidos locales |
+| [js/account.js](js/account.js) y [js/admin.js](js/admin.js) | Comunicación con la API de usuarios y administración |
+| [js/payment.js](js/payment.js) | Pantalla de pago pendiente |
+| [backend/server.js](backend/server.js) y [backend/schema.sql](backend/schema.sql) | Servidor HTTP y esquema de PostgreSQL |
+
+## Despliegue
+
+**[Visitar la tienda DRUSA](https://drusa.vercel.app)**
+
+La aplicación está publicada en Vercel. Las solicitudes a `/api/` se redirigen al backend según la configuración de [vercel.json](vercel.json).
+
+## Pruebas funcionales
+
+La tabla propone un recorrido para la demostración. Los resultados esperados sirven como criterios de aceptación.
+
+| Caso | Acción | Resultado esperado |
+| --- | --- | --- |
+| Catálogo | Abrir el inicio y seleccionar una categoría | La tienda muestra los productos de la categoría elegida |
+| Búsqueda | Escribir `sandalo` en el buscador con todas las categorías activas | La búsqueda encuentra las coincidencias con «sándalo» sin exigir la tilde |
+| Variantes | Cambiar el formato de Aura Spray y luego el aroma | Se actualizan el precio y la descripción correspondiente |
+| Bolsa | Agregar dos veces la misma variante y luego elegir otro aroma | La primera línea suma dos unidades y el nuevo aroma ocupa otra línea |
+| Persistencia | Recargar la tienda en el mismo navegador | Se conservan las variantes, las cantidades y el subtotal |
+| Cuenta | Registrar un usuario de prueba, cerrar sesión y volver a ingresar | El perfil muestra los datos del usuario registrado |
+| Administración | Cambiar el estado de un pedido de prueba existente en la base y recargar | El panel conserva el estado actualizado |
+| Accesibilidad y diseño | Probar la bolsa con Tab y Escape y revisar la tienda a 375 y 1440 px | El foco recorre los controles, Escape cierra la bolsa y el contenido se adapta al ancho |
+
+### Pruebas de integración
+
+Desde `backend/`, define `TEST_DATABASE_URL` con la URI de una **base exclusiva de pruebas** y ejecuta `npm test`. Las pruebas escriben datos en un esquema temporal. Si se omite la variable, las pruebas de integración se saltan.
+
+## Alcance y mejoras futuras
+
+1. **Unificar los pedidos.** Conectar el formulario de la tienda con `POST /api/orders` para que el servidor valide precios y existencias y el panel reciba los pedidos.
+2. **Sincronizar el catálogo.** Conectar la tienda y el editor administrativo a la misma fuente de productos, precios y disponibilidad.
+3. **Integrar el pago.** Implementar la transacción con Webpay y verificar su resultado en el servidor antes de marcar un pedido como pagado.
+4. **Preparar la publicación.** Revisar las políticas de privacidad, despacho y devoluciones antes de recibir datos reales de clientes.
+
+## Referencias de diseño
+
+El catálogo de DRUSA aporta la información inicial de los productos. El sitio [Raíz Aromas](https://raizaaromas.cl/) se utilizó como referencia para la presentación de la tienda.
