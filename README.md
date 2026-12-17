@@ -41,51 +41,9 @@ El servidor Node.js entrega las páginas de la tienda y expone una API REST bajo
 | [js/payment.js](js/payment.js) | Pantalla de pago pendiente |
 | [backend/server.js](backend/server.js) y [backend/schema.sql](backend/schema.sql) | Servidor HTTP y esquema de PostgreSQL |
 
-## Instalación y ejecución local
+## Despliegue
 
-Se requiere Node.js 20.18 o superior, npm y una base PostgreSQL de desarrollo. Los comandos siguientes están escritos para CMD de Windows y parten de la raíz del repositorio.
-
-### 1. Instalar las dependencias y preparar la configuración
-
-```cmd
-cd backend
-npm install
-copy .env.example .env
-```
-
-Si ya existe un archivo `.env`, conserva su configuración y omite el comando de copia. En macOS o Linux, usa `cp .env.example .env`.
-
-### 2. Configurar las variables de entorno
-
-Completa `backend/.env` y mantén sus valores fuera del repositorio.
-
-| Variable | Valor |
-| --- | --- |
-| `DATABASE_URL` | URI de conexión a la base PostgreSQL de desarrollo |
-| `AUTH_SECRET` | Secreto aleatorio de al menos 32 caracteres para la autenticación |
-| `PORT` | Puerto opcional del servidor. El valor predeterminado es `3000` |
-
-Para generar un valor de `AUTH_SECRET`, ejecuta el siguiente comando y copia su salida al archivo de configuración.
-
-```cmd
-node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
-```
-
-### 3. Preparar la base e iniciar el servidor
-
-Desde la carpeta `backend/`, ejecuta los siguientes comandos.
-
-```cmd
-npm run migrate
-npm run create-admin
-npm start
-```
-
-El primer comando prepara las tablas. El segundo solicita las credenciales del administrador y solo es necesario para preparar ese acceso. Usar un correo de administrador existente cambia su contraseña. Al iniciar el servidor con la tabla de variantes vacía, se carga el catálogo inicial.
-
-Abre [la tienda](http://localhost:3000/), [Mi cuenta](http://localhost:3000/cuenta.html) o [el panel de administración](http://localhost:3000/admin.html). Para comprobar que la API responde, consulta [el estado del servicio](http://localhost:3000/api/health).
-
-La [documentación del backend](backend/README.md) detalla las rutas de la API, el modelo de datos y los comandos de desarrollo.
+La aplicación está publicada en Vercel. Las solicitudes a `/api/` se redirigen al backend según la configuración de [vercel.json](vercel.json).
 
 ## Pruebas funcionales
 
