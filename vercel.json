@@ -1,4 +1,4 @@
-﻿{
+{
   "redirects": [
     { "source": "/backend/:path*", "destination": "/", "permanent": false }
   ],
