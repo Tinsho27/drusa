@@ -14,17 +14,21 @@ try {
  if (Array.isArray(saved)) cart = saved.filter(i => { const p = find(i.id); return p && p.aromas.some(a => a.name === i.aroma) && Number.isInteger(i.size) && p.sizes[i.size] && Number.isInteger(i.qty) && i.qty > 0 && i.qty <= 99; }).map(({id,aroma,size,qty}) => ({id,aroma,size,qty}));
 } catch { /* el catálogo funciona sin almacenamiento */ }
 
-$('#hero-pill').textContent = `${shown().length} familias · ${shown().reduce((n,p) => n + p.aromas.length, 0)} aromas`;
+if ($('#hero-pill')) $('#hero-pill').textContent = `${shown().length} familias · ${shown().reduce((n,p) => n + p.aromas.length, 0)} aromas`;
 const categories = ['Todos', ...new Set(shown().map(p => p.category))];
-$('.filters').innerHTML = categories.map((c,i) => `<button class="filter ${i===0?'active':''}" aria-pressed="${i===0}" data-category="${esc(c)}">${esc(c)}</button>`).join('');
+if ($('.filters')) $('.filters').innerHTML = categories.map((c,i) => `<button class="filter ${i===0?'active':''}" aria-pressed="${i===0}" data-category="${esc(c)}">${esc(c)}</button>`).join('');
 function setCategory(c) {
  category = c;
  document.querySelectorAll('.filter').forEach(x => { const on = x.dataset.category === c; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on); });
  renderProducts();
 }
-$('.filters').addEventListener('click', e => { const b = e.target.closest('[data-category]'); if (b) setCategory(b.dataset.category); });
+$('.filters')?.addEventListener('click', e => { const b = e.target.closest('[data-category]'); if (b) setCategory(b.dataset.category); });
 $('#cat-grid').innerHTML = categories.slice(1).map(c => { const p = shown().find(x => x.category === c); return `<button class="cat" data-cat="${esc(c)}"><img src="${p.image}" alt=""><b>${esc(c)}</b><span>Ver categoría</span></button>`; }).join('');
-$('#cat-grid').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; setCategory(b.dataset.cat); $('#tienda').scrollIntoView({behavior:'smooth'}); });
+$('#cat-grid').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; if (!$('#tienda')) {
+ location.href = 'tienda.html?categoria=' + encodeURIComponent(b.dataset.cat) + '#tienda';
+ return;
+}
+setCategory(b.dataset.cat); $('#tienda').scrollIntoView({behavior:'smooth'}); });
 
 function renderProducts() {
  const q = normalize($('#search').value.trim());
@@ -46,16 +50,16 @@ function renderProducts() {
    </div></article>`;
  }).join('');
 }
-$('#search').addEventListener('input', renderProducts);
+$('#search')?.addEventListener('input', renderProducts);
 
-$('#products').addEventListener('change', e => {
+$('#products')?.addEventListener('change', e => {
  const m = /^(aroma|size)-(.+)$/.exec(e.target.name || ''); if (!m) return;
  const [, kind, id] = m, p = find(id);
  sel[id][kind] = Number(e.target.value);
  if (kind === 'aroma') $('#ad-' + id).textContent = p.aromas[sel[id].aroma].desc;
  else $('#price-' + id).textContent = money(p.sizes[sel[id].size].price);
 });
-$('#products').addEventListener('click', e => {
+$('#products')?.addEventListener('click', e => {
  const b = e.target.closest('[data-add]'); if (!b) return;
  const id = b.dataset.add, p = find(id), aroma = p.aromas[sel[id].aroma].name, size = sel[id].size;
  const ex = cart.find(i => i.id === id && i.aroma === aroma && i.size === size);
@@ -116,4 +120,17 @@ if (wa) { const w = $('#wa'); w.href = `https://wa.me/${wa}?text=${encodeURIComp
 if (SITE.shipping) { $('#envio p').textContent = SITE.shipping; $('#envio').hidden = false; }
 const contact = [SITE.email && `<a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>`, wa && `<a href="https://wa.me/${wa}" rel="noopener">WhatsApp +${wa}</a>`, SITE.instagram && `<a href="${esc(SITE.instagram)}" rel="noopener">Instagram</a>`, SITE.facebook && `<a href="${esc(SITE.facebook)}" rel="noopener">Facebook</a>`].filter(Boolean);
 $('#contact-list').innerHTML = contact.length ? contact.join('') : '<span>Datos de contacto por definir.</span>';
-renderProducts(); renderCart();
+if ($('#products')) {
+ const requested = new URLSearchParams(location.search).get('categoria');
+ setCategory(categories.includes(requested) ? requested : 'Todos');
+}
+const track = $('#featured-track');
+if (track) {
+ const cards = shown().map(p => `<a class="preview-card" href="tienda.html?categoria=${encodeURIComponent(p.category)}#tienda">
+  <img src="${esc(p.image)}" alt="${esc(p.alt)}">
+  <span class="preview-category">${esc(p.category)}</span><strong>${esc(p.name)}</strong>
+ </a>`).join('');
+ track.innerHTML = `<div class="featured-group">${cards}</div>
+  <div class="featured-group" aria-hidden="true">${cards.replaceAll('<a ', '<a tabindex="-1" ')}</div>`;
+}
+renderCart();
