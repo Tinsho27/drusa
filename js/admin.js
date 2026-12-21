@@ -1,6 +1,6 @@
 // Acceso real: el servidor valida correo y contraseña (POST /api/admin/login) y los pedidos vienen de la base de datos.
 // El catálogo editable de este panel (precios, aromas, visibilidad) sigue guardándose solo en este navegador.
-const CK = 'drusa-catalog-v1', SK = 'drusa-admin-session';
+const CK = 'drusa-catalog-v2', SK = 'drusa-admin-session';
 const API = String(window.DRUSA_API_BASE || '').replace(/\/$/, '');
 const STATUS = ['Recibido','Preparando','Despachado','Entregado','Cancelado'];
 const $ = s => document.querySelector(s);
