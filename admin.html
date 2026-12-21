@@ -7,31 +7,26 @@
 <title>Administración · Drusa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
 <script src="js/products.js" defer></script>
 <script src="js/admin.js" defer></script>
 </head>
 <body>
-<header>
- <a class="brand" href="index.html"><span class="mark">d</span><span class="brand-text">Drusa<small>Administración</small></span></a>
- <span></span><a class="cart-button" href="index.html">Ver tienda</a>
-</header>
-<main class="admin-main">
- <section id="login" class="login" hidden>
-  <h1>Ingresar</h1><p class="muted">Espacio para gestionar productos, aromas, precios y pedidos.</p>
-  <div class="warn"><strong>Acceso del equipo.</strong> Ingresa con tu correo y contraseña de administrador.</div>
+
+<header><a href="index.html" class="logo">drûsa</a><a href="index.html">Ver tienda ↗</a></header>
+<main><section id="login" class="login" hidden>
+  <h1>Acceso al panel</h1><p class="muted">Espacio para gestionar productos, aromas, precios y pedidos.</p>
+  
   <form id="login-form"><label class="field">Correo<input id="email" type="email" autocomplete="username" maxlength="150" required></label>
   <label class="field">Contraseña<input id="code" type="password" autocomplete="current-password" maxlength="200" required></label>
-  <button class="button" type="submit">Entrar</button><p id="login-error" class="err" role="alert" hidden>Correo o contraseña incorrectos.</p></form>
+  <button class="button" type="submit">Iniciar sesión</button><p id="login-error" class="err" role="alert" hidden>Correo o contraseña incorrectos.</p></form>
  </section>
  <section id="panel" hidden>
-  <div class="a-bar">
-   <div class="tabs" role="tablist"><button data-tab="resumen" role="tab">Resumen</button><button data-tab="productos" role="tab">Productos</button><button data-tab="pedidos" role="tab">Pedidos</button></div>
-   <div class="a-tools"><button class="mini" id="export">Exportar catálogo</button><button class="mini danger" id="reset">Restablecer catálogo</button><button class="mini" id="logout">Salir</button></div>
-  </div>
-  <div id="view"></div>
- </section>
-</main>
-<p id="toast" role="status" aria-live="polite"></p>
-</body>
-</html>
+  
+<nav class="tabs" aria-label="Administración">
+<button data-tab="resumen">Resumen</button><button data-tab="productos">Productos</button><button data-tab="pedidos">Pedidos</button>
+<button id="logout">Salir</button></nav>
+<div id="view"></div>
+<details id="tools"><summary>Opciones del catálogo local</summary>
+<button id="export">Descargar copia</button><button class="danger" id="reset">Restablecer catálogo</button></details>
+</section></main><p id="toast" role="status"></p></body></html>

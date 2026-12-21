@@ -6,11 +6,12 @@ const STATUS = ['Recibido','Preparando','Despachado','Entregado','Cancelado'];
 const $ = s => document.querySelector(s);
 const money = v => new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(v);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let loading=true;
 let orders = [], ordersTotal = 0, ordersError = '';
 const getOrders = () => orders;
 let timer, tab = 'resumen';
 const flash = m => { const t = $('#toast'); t.textContent = m; t.classList.add('visible'); clearTimeout(timer); timer = setTimeout(() => t.classList.remove('visible'), 1800); };
-const saveCat = () => { try { localStorage.setItem(CK, JSON.stringify(PRODUCTS)); flash('Cambios guardados'); } catch { flash('No se pudo guardar'); } };
+const saveCat = () => { try { localStorage.setItem(CK, JSON.stringify(PRODUCTS)); flash('Guardado en este navegador'); } catch { flash('No se pudo guardar'); } };
 
 function session() { try { const s = JSON.parse(sessionStorage.getItem(SK) || 'null'); if (s && typeof s.token === 'string' && Date.parse(s.expiresAt) > Date.now()) return s; } catch {} return null; }
 async function api(path, { method = 'GET', body } = {}) {
@@ -28,7 +29,7 @@ async function loadOrders() {
  if (r.status === 200) { orders = r.data.orders || []; ordersTotal = r.data.total || orders.length; }
  else ordersError = r.status === 0 ? 'No pudimos conectar con el servidor.' : 'No se pudieron cargar los pedidos.';
 }
-function gate() { const ok = Boolean(session()); $('#login').hidden = ok; $('#panel').hidden = !ok; if (ok) { render(); loadOrders().then(render); } }
+function gate() { const ok = Boolean(session()); $('#login').hidden = ok; $('#panel').hidden = !ok; if (ok) { render(); refresh(); } }
 $('#login-form').addEventListener('submit', async e => {
  e.preventDefault();
  const btn = e.currentTarget.querySelector('[type="submit"]'), err = $('#login-error');
@@ -42,44 +43,116 @@ $('#login-form').addEventListener('submit', async e => {
 $('#logout').addEventListener('click', () => { try { sessionStorage.removeItem(SK); } catch {} location.reload(); });
 $('#export').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(PRODUCTS, null, 1)], {type:'application/json'})); a.download = 'catalogo-drusa.json'; a.click(); URL.revokeObjectURL(a.href); });
 $('#reset').addEventListener('click', () => { if (confirm('¿Volver al catálogo original? Se pierden los cambios hechos aquí.')) { localStorage.removeItem(CK); location.reload(); } });
-document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); if (tab !== 'productos') loadOrders().then(render); } });
 
-function render() {
- document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
- $('#view').innerHTML = ({resumen:vSummary, productos:vProducts, pedidos:vOrders})[tab]();
-}
-function vSummary() {
- const o = getOrders(), sold = o.filter(x => x.status !== 'Cancelado').reduce((s,x) => s + x.totalCLP, 0);
- const off = PRODUCTS.reduce((n,p) => n + p.aromas.filter(a => a.available === false).length, 0);
- const card = (n, t) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`;
- return `<div class="stats">${card(o.length,'Pedidos recibidos')}${card(o.filter(x => x.status === 'Recibido').length,'Por atender')}${card(money(sold),'Ventas (sin cancelados)')}${card(off,'Aromas agotados')}</div>
- <p class="muted" style="margin-top:20px">${ordersError ? esc(ordersError) + ' ' : ''}Los pedidos vienen del servidor. Los cambios de productos de este panel se guardan solo en este navegador.</p>`;
-}
-function vProducts() {
- return PRODUCTS.map(p => `<section class="a-card" data-p="${esc(p.id)}"><div class="a-head"><h3>${esc(p.name)}</h3><label class="switch"><input type="checkbox" data-f="visible" ${p.visible !== false ? 'checked' : ''}> Visible en la tienda</label></div>
- <div class="a-grid"><div><h4>Formatos y precios (CLP)</h4>${p.sizes.map((z,i) => `<label class="row">${esc(z.label)}<input type="number" min="0" step="100" data-f="price" data-i="${i}" value="${z.price}"></label>`).join('')}</div>
+function fields(p){ return `<div class="a-grid"><div><h4>Formatos y precios (CLP)</h4>${p.sizes.map((z,i) => `<label class="row">${esc(z.label)}<input type="number" min="0" step="1" required data-f="price" data-i="${i}" value="${z.price}"></label>`).join('')}</div>
  <div><h4>Aromas (marca los disponibles y edita su descripción)</h4>${p.aromas.map((a,i) => `<div class="aroma-row"><label class="switch"><input type="checkbox" data-f="avail" data-i="${i}" ${a.available !== false ? 'checked' : ''}> <b>${esc(a.name)}</b></label><input type="text" data-f="desc" data-i="${i}" value="${esc(a.desc)}" aria-label="Descripción de ${esc(a.name)}"><button class="mini danger" data-act="del-aroma" data-i="${i}">Quitar</button></div>`).join('')}
- <div class="add-aroma"><input type="text" placeholder="Nombre del nuevo aroma" data-new aria-label="Nuevo aroma de ${esc(p.name)}"><button class="mini" data-act="add-aroma">Agregar aroma</button></div></div></div></section>`).join('');
+ <div class="add-aroma"><input type="text" placeholder="Nombre del nuevo aroma" data-new aria-label="Nuevo aroma de ${esc(p.name)}"><button class="mini" data-act="add-aroma">Agregar aroma</button></div></div></div>`; }
+let request=0;
+async function refresh(){
+ const n=++request;
+ loading=true;
+ render();
+ await loadOrders();
+ if(n!==request)return;
+ loading=false;
+ if(tab!=='productos') render();
 }
-function vOrders() {
- const o = getOrders(); if (!o.length) return `<div class="table-wrap"><p class="empty-state">${ordersError ? esc(ordersError) : 'Aún no hay pedidos registrados en el servidor.'}</p></div>`;
- return `<div class="table-wrap"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Despacho</th><th>Total</th><th>Pago</th><th>Estado</th></tr></thead><tbody>${o.map(x => `<tr><td><b>#${esc(x.id)}</b><br><span class="muted">${new Date(x.date).toLocaleString('es-CL')}</span></td><td>${esc(x.customer.name)}<br><span class="muted">${esc(x.customer.email)}</span></td><td>${esc(x.shippingAddress.address)}<br><span class="muted">${esc(x.shippingAddress.communeRegion)}</span></td><td>${money(x.totalCLP)}</td><td>${esc(x.paymentStatus)}</td><td><select data-f="status" data-id="${esc(x.id)}" aria-label="Estado del pedido ${esc(x.id)}">${STATUS.map(st => `<option ${st === x.status ? 'selected' : ''}>${st}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>${ordersTotal > o.length ? `<p class="muted">Se muestran los últimos ${o.length} de ${ordersTotal} pedidos.</p>` : ''}`;
+function go(section,filter=''){
+ tab=section;
+ render();
+ if(filter && $('#filter')){ $('#filter').value=filter; filterRows(); }
+ window.scrollTo(0,0);
 }
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-tab]');
+ if(b) go(b.dataset.tab,b.dataset.filter);
+ if(e.target.closest('#refresh'))refresh();
+});
+function render(){
+ document.querySelectorAll('nav [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));
+ $('#tools').hidden=tab!=='productos';
+ $('#view').innerHTML=({resumen:overview,productos:catalog,pedidos:orderList})[tab]();
+}
+const notice=()=>loading?'Cargando pedidos…':ordersError|| (ordersTotal>orders.length?`Últimos ${orders.length} de ${ordersTotal} pedidos`:'');
+const reload='<button id="refresh">↻ Actualizar</button>';
+const heading=(title,action='')=>`<div class="bar"><h1>${title}</h1>${action}</div>`;
+function overview(){
+ const count=status=>loading||ordersError?'—':orders.filter(o=>o.status===status).length;
+ const pending=orders.filter(o=>o.status==='Recibido');
+ return heading('Resumen',reload)+`
+ <section class="hero"><small>GESTIÓN DE TIENDA</small><h2>¿Por dónde empezamos?</h2>
+ <button class="primary" data-tab="pedidos" data-filter="Recibido">Ver pedidos nuevos →</button>
+ <button data-tab="productos">Editar productos</button></section>
+ <div class="stats">${[['Recibido','Por atender'],['Preparando','En preparación'],['Despachado','En camino']].map(([key,label])=>`<button data-tab="pedidos" data-filter="${key}">${label}<strong>${count(key)}</strong></button>`).join('')}
+ <button data-tab="pedidos">Total sin cancelados<strong>${loading||ordersError?'—':money(orders.reduce((n,o)=>n+(o.status==='Cancelado'?0:Number(o.totalCLP)),0))}</strong></button></div>
+ <div class="bar"><h2>Pedidos por atender</h2><button data-tab="pedidos">Ver todos →</button></div>
+ <p role="status">${esc(notice())}</p>
+ ${loading||ordersError?'':pending.slice(0,4).map(order).join('')||'<p class="empty">Estás al día. No hay pedidos nuevos.</p>'}`;
+}
+function search(label,options){
+ return `<div class="search"><input type="search" id="query" aria-label="${label}" placeholder="${label}"><select id="filter" aria-label="Filtrar resultados">${options.map((o,i)=>`<option value="${i?esc(o):''}">${esc(o)}</option>`).join('')}</select></div><p id="results" role="status"></p>`;
+}
+function catalog(){
+ return heading('Productos')+`<p class="info">Los cambios se guardan solo en este navegador. No se publican en la tienda de tus clientes.</p>
+ ${search('Buscar producto o aroma',['Todas las categorías',...new Set(PRODUCTS.map(p=>p.category))])}
+ ${PRODUCTS.map(p=>`<details class="item" data-p="${esc(p.id)}" data-group="${esc(p.category)}">
+ <summary><img loading="lazy" alt="" src="${esc(p.image)}"><b>${esc(p.name)}</b><span class="visibility">${p.visible===false?'Oculto':'Visible'}</span></summary>
+ <label><input type="checkbox" data-f="visible" ${p.visible===false?'':'checked'}> Mostrar en mi vista local</label>
+ ${fields(p)}</details>`).join('')}`;
+}
+function order(o){
+ return `<article class="item" data-group="${esc(o.status)}">
+ <div><b>#${esc(o.id)}</b><small>${new Date(o.date).toLocaleDateString('es-CL')}</small></div>
+ <div>${esc(o.customer.name)}<small>${esc(o.customer.email)}</small></div>
+ <div>${esc(o.shippingAddress.address)}<small>${esc(o.shippingAddress.communeRegion)}</small></div>
+ <div><b>${money(o.totalCLP)}</b><small>Pago · ${esc(o.paymentStatus)}</small></div>
+ <select data-id="${esc(o.id)}" data-f="status" aria-label="Estado del pedido ${esc(o.id)}">${STATUS.map(st=>`<option ${st===o.status?'selected':''}>${st}</option>`).join('')}</select></article>`;
+}
+function orderList(){
+ return heading('Pedidos',reload)+`<p role="status">${esc(notice())}</p>`+(loading||ordersError?'':orders.length?search('Buscar número, cliente o correo',['Todos los estados',...STATUS])+orders.map(order).join(''):'<p class="empty">Aquí aparecerán tus pedidos.</p>');
+}
+function filterRows(){
+ const normalize=v=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ let count=0;
+ document.querySelectorAll('.item').forEach(row=>{
+ row.hidden=!!($('#filter').value && row.dataset.group!==$('#filter').value)||!normalize(row.textContent).includes(normalize($('#query').value.trim()));
+ if(!row.hidden)count++;
+ });
+ $('#results').textContent=count?count+' resultado'+(count===1?'':'s'):'Sin resultados. Prueba otra búsqueda o cambia el filtro.';
+}
+$('#view').addEventListener('input',e=>{if(e.target.matches('#query,#filter'))filterRows()});
+async function updateOrder(t){
+ const o=orders.find(o=>String(o.id)===t.dataset.id);
+ const next=t.value;
+ if(!confirm(`¿Cambiar el pedido #${o.id} de «${o.status}» a «${next}»?`)){t.value=o.status;return}
+ t.disabled=true;
+ const r=await api('/api/admin/orders/'+encodeURIComponent(o.id),{method:'PATCH',body:{estadoPedido:next}});
+ t.disabled=false;
+ if(r.status!==200){t.value=o.status;flash('No se pudo actualizar el pedido');return}
+ o.status=next;
+ t.closest('article').dataset.group=next;
+ if(tab==='resumen') render();
+ else if(tab==='pedidos' && $('#filter')) filterRows();
+ flash('Estado actualizado');
+}
+
 $('#view').addEventListener('change', e => {
  const t = e.target, f = t.dataset.f; if (!f) return;
- if (f === 'status') { api('/api/admin/orders/' + encodeURIComponent(t.dataset.id), { method: 'PATCH', body: { estadoPedido: t.value } }).then(r => { if (r.status === 200) flash('Estado actualizado'); else { flash((r.data && r.data.error && r.data.error.message) || 'No se pudo actualizar'); loadOrders().then(render); } }); return; }
+ if (f === "status") return updateOrder(t);
  const p = PRODUCTS.find(x => x.id === t.closest('[data-p]').dataset.p), i = Number(t.dataset.i);
+ if (f === 'price' && !t.reportValidity()) { t.value=p.sizes[i].price; return; }
  if (f === 'visible') p.visible = t.checked;
  else if (f === 'price') p.sizes[i].price = Math.max(0, Math.round(Number(t.value) || 0));
  else if (f === 'avail') p.aromas[i].available = t.checked;
  else if (f === 'desc') p.aromas[i].desc = t.value.trim();
  saveCat();
+ const label=t.closest("details").querySelector(".visibility"); label.textContent=p.visible===false?"Oculto":"Visible";
 });
 $('#view').addEventListener('click', e => {
  const b = e.target.closest('[data-act]'); if (!b) return;
  const a = b.dataset.act;
   const sec = b.closest('[data-p]'), p = PRODUCTS.find(x => x.id === sec.dataset.p);
- if (a === 'add-aroma') { const n = sec.querySelector('[data-new]').value.trim(); if (!n) { flash('Escribe el nombre del aroma'); return; } p.aromas.push({name:n, desc:'', available:true}); saveCat(); render(); }
- if (a === 'del-aroma') { if (p.aromas.length < 2) { flash('Cada producto necesita al menos un aroma'); return; } p.aromas.splice(Number(b.dataset.i), 1); saveCat(); render(); }
+ if (a === 'add-aroma') { const n = sec.querySelector('[data-new]').value.trim(); if (!n) { flash('Escribe el nombre del aroma'); return; } p.aromas.push({name:n, desc:'', available:true}); saveCat(); sec.querySelector(".a-grid").outerHTML=fields(p); sec.querySelector("[data-new]").focus(); }
+ if (a === 'del-aroma') { if (p.aromas.length < 2) { flash('Cada producto necesita al menos un aroma'); return; } if(!confirm("¿Quitar este aroma del producto?")) return; p.aromas.splice(Number(b.dataset.i), 1); saveCat(); sec.querySelector(".a-grid").outerHTML=fields(p); sec.querySelector("[data-new]").focus(); }
 });
 gate();

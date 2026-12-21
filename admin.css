@@ -1,0 +1,86 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f8f7fb;color:#322a43;font:15px/1.5 "DM Sans",Arial,sans-serif}
+header,nav,.bar,summary,.row,.add-aroma,.aroma-row,.search{display:flex;align-items:center;gap:12px}
+header,.bar,.row{justify-content:space-between}
+header{background:white;padding:12px max(5%,(100% - 1120px)/2);border-bottom:1px solid #e9e5ef}
+.logo,h1,h2{font:500 36px/1.2 'Playfair Display',Georgia,serif;margin:0}
+.logo{letter-spacing:-2px}
+a{color:#51416a;text-decoration:none}
+main{width:min(1120px,90%);margin:auto;padding:24px 0 80px}
+button,input,select{font:inherit;color:inherit;border:1px solid #ded9e7;background:white;border-radius:12px;min-height:44px;padding:10px 15px;max-width:100%;min-width:0}
+button,summary,select{cursor:pointer}
+button{font-weight:600;font-size:14px}
+button:hover,summary:hover{background:#f2eef9}
+button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #8a78ab;outline-offset:2px}
+nav{gap:4px;border-bottom:1px solid #ded9e7;padding-bottom:16px}
+nav button{background:none;border:0}
+#logout{margin-left:auto}
+.primary,[aria-current=page]{background:#51406e;color:white}
+.primary:hover,[aria-current=page]:hover{background:#382e50}
+.bar{margin:26px 0 18px}
+h2{font-size:26px}
+.hero,.login{border-radius:22px;background:linear-gradient(90deg,#e9e4f6 35%,#e9e4f6ed 49%,transparent 80%),url(assets/aura.jpg) right 48% / 55% auto no-repeat,#e9e4f6;padding:36px}
+.hero small{letter-spacing:2px;font-weight:bold;font-size:11px}
+.hero h2{font-size:34px;margin:12px 0 22px}
+.hero button{margin:0 6px 4px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.stats button,.item,.empty{border:1px solid #e7e3ee;background:white;border-radius:16px;padding:20px;text-align:left}
+.stats button{color:#655c75;font-weight:500}
+.stats button:hover{border-color:#8974ad}
+strong{display:block;font-size:clamp(18px,2.3vw,30px);color:#38294c;margin-top:6px}
+small,.muted,#results{display:block;color:#685f78;font-size:13px}
+article{display:grid;grid-template-columns:1fr 1.4fr 1.4fr 1fr auto;align-items:center;gap:16px;overflow-wrap:anywhere}
+.item{margin-bottom:10px}
+article select,.visibility{background:#f2edfa;color:#543e77;font-weight:600;font-size:13px}
+[data-group=Recibido] select{background:#fff2dc;color:#82501e}
+[data-group=Entregado] select{background:#e2f4ec;color:#215943}
+.info{padding:14px;background:#ece8f6;border-radius:12px}
+input:not([type=checkbox]){width:100%}
+input[type=checkbox]{min-height:auto;width:19px;height:19px;vertical-align:middle;accent-color:#554471}
+summary{list-style:none}
+summary:after{content:"+";font-size:22px;margin-left:4px}
+[open]>summary:after{content:"−"}
+summary img{width:56px;height:56px;border-radius:12px;object-fit:cover}
+.visibility{margin-left:auto;padding:5px 10px;border-radius:30px}
+details[open] summary{border-bottom:1px solid #eee;padding-bottom:14px;margin-bottom:16px}
+.a-grid{display:grid;grid-template-columns:1fr 2fr;gap:28px}
+.a-grid>div{min-width:0}
+.row input{max-width:55%}
+.row,.aroma-row,.add-aroma{margin:12px 0}
+.aroma-row{flex-wrap:wrap;border-bottom:1px solid #eee;padding-bottom:12px}
+.aroma-row label{width:100%}
+.aroma-row input[type=text]{flex:1}
+.danger,.err{color:#9c314b}
+#tools{margin-top:32px}
+.login{margin:5vh auto;max-width:880px;padding:48px;background-size:auto,48% auto}
+.login>*{display:block;width:48%;margin:0 0 16px}
+.login label{display:block;margin:15px 0}
+.login input{margin-top:6px}
+.login button{width:100%;background:#51406e;color:white}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:14px 22px;border-radius:18px;background:#352a48;color:white;display:none}
+#toast.visible{display:block}
+@media(max-width:850px){
+article,.stats{grid-template-columns:1fr 1fr}
+article select{grid-column:1/-1}
+.a-grid{grid-template-columns:1fr;gap:0}
+.hero,.login{padding:24px;background:#e9e4f6}
+.login>*{width:100%}
+}
+@media(max-width:560px){
+main{width:94%;padding-top:14px}
+nav{gap:0;justify-content:space-between}
+nav button{font-size:13px;padding:8px 6px}
+#logout{margin:0}
+h1,.hero h2{font-size:28px}
+h2{font-size:22px}
+.stats{gap:8px}
+.stats button,.item{padding:12px}
+.search{align-items:stretch;flex-direction:column}
+summary{gap:6px;font-size:13px}
+summary img{width:42px;height:42px}
+.visibility{font-size:11px;padding:4px}
+.hero button{width:100%}
+#toast{width:92%}
+}
