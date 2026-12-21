@@ -93,7 +93,7 @@ function search(label,options){
  return `<div class="search"><input type="search" id="query" aria-label="${label}" placeholder="${label}"><select id="filter" aria-label="Filtrar resultados">${options.map((o,i)=>`<option value="${i?esc(o):''}">${esc(o)}</option>`).join('')}</select></div><p id="results" role="status"></p>`;
 }
 function catalog(){
- return heading('Productos')+`<p class="info">Los cambios se guardan solo en este navegador. No se publican en la tienda de tus clientes.</p>
+ return heading('Productos','<button class="primary" id="add-product">+ Agregar producto</button>')+`<p class="info">Los cambios se guardan solo en este navegador. No se publican en la tienda de tus clientes.</p>
  ${search('Buscar producto o aroma',['Todas las categorías',...new Set(PRODUCTS.map(p=>p.category))])}
  ${PRODUCTS.map(p=>`<details class="item" data-p="${esc(p.id)}" data-group="${esc(p.category)}">
  <summary><img loading="lazy" alt="" src="${esc(p.image)}"><b>${esc(p.name)}</b><span class="visibility">${p.visible===false?'Oculto':'Visible'}</span></summary>
@@ -156,3 +156,81 @@ $('#view').addEventListener('click', e => {
  if (a === 'del-aroma') { if (p.aromas.length < 2) { flash('Cada producto necesita al menos un aroma'); return; } if(!confirm("¿Quitar este aroma del producto?")) return; p.aromas.splice(Number(b.dataset.i), 1); saveCat(); sec.querySelector(".a-grid").outerHTML=fields(p); sec.querySelector("[data-new]").focus(); }
 });
 gate();
+
+const creator=document.createElement('dialog');
+creator.id='creator';
+creator.setAttribute('aria-labelledby','create-title');
+creator.innerHTML=`<form id="new-product">
+ <div class="bar"><h2 id="create-title">Agregar producto</h2><button type="button" id="dismiss" aria-label="Cerrar">✕</button></div>
+ <p class="info">Solo se guardará en este navegador. No se publicará en la tienda.</p>
+ <div class="create-grid">
+ <div class="preview">
+ <div class="photo-box"><span>Vista previa</span><img hidden alt="Foto del producto"></div>
+ <b id="preview-name">Nombre del producto</b><span id="preview-price">Precio en pesos</span>
+ <label>Foto del producto<input required type="file" accept="image/jpeg,image/png,image/webp" id="photo"></label>
+ <small>JPG, PNG o WebP · Máximo 10 MB</small>
+ </div>
+ <div class="inputs">
+ <label>Nombre<input required maxlength="100" id="product-name" placeholder="Ej. Vela de lavanda"></label>
+ <label>Categoría<select id="category" required><option value="">Elige una categoría</option>${[...new Set(PRODUCTS.map(p=>p.category))].map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
+ <div class="pair"><label>Precio (CLP)<input required type="number" min="1" max="999999999" step="1" id="price" placeholder="12990"></label>
+ <label>Formato<input required maxlength="40" id="format" placeholder="Ej. 200 g o Unidad"></label></div>
+ <label>Aroma (opcional)<input id="scent" maxlength="70" placeholder="Ej. Lavanda"></label>
+ <label>Descripción (opcional)<textarea id="description" rows="3" maxlength="800" placeholder="¿Qué lo hace especial?"></textarea></label>
+ </div></div>
+ <p role="alert" id="create-error" class="err"></p>
+ <div class="actions"><button type="button" id="cancel">Cancelar</button><button class="primary" id="create-save">Guardar producto</button></div>
+ </form>`;
+document.body.append(creator);
+const form=$('#new-product'), photo=$('#photo'), preview=$('.photo-box img');
+let photoVersion=0, picture='';
+function updatePreview(){
+ $('#preview-name').textContent=$('#product-name').value.trim()||'Nombre del producto';
+ $('#preview-price').textContent=$('#price').value?money($('#price').value):'Precio en pesos';
+}
+$('#view').addEventListener('click',e=>{
+ if(!e.target.closest('#add-product'))return;
+ form.reset();updatePreview();picture='';photoVersion++;
+ preview.hidden=true;preview.removeAttribute('src');
+ $('#create-error').textContent='';$('#create-save').disabled=false;
+ creator.showModal();creator.scrollTop=0;
+});
+$('#cancel').onclick=$('#dismiss').onclick=()=>creator.close();
+form.addEventListener('input',updatePreview);
+photo.onchange=async()=>{
+ const version=++photoVersion,file=photo.files[0];
+ picture='';preview.hidden=true;$('#create-error').textContent='';
+ $('#create-save').disabled=!!file;
+ if(!file)return;
+ try{
+  if(file.size>10*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error();
+  const bitmap=await createImageBitmap(file);
+  if(version!==photoVersion){bitmap.close();return}
+  const canvas=document.createElement('canvas'),scale=Math.min(1,900/Math.max(bitmap.width,bitmap.height));
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+  picture=canvas.toDataURL('image/webp',.8);
+  preview.src=picture;preview.hidden=false;
+ }catch{
+  if(version!==photoVersion)return;
+  photo.value='';$('#create-error').textContent='Elige una foto JPG, PNG o WebP de hasta 10 MB.';
+  photo.focus();
+ }finally{if(version===photoVersion)$('#create-save').disabled=false}
+};
+form.onsubmit=e=>{
+ e.preventDefault();
+ if(!picture)return;
+ const name=$('#product-name').value.trim(),label=$('#format').value.trim();
+ const error=$('#create-error');
+ if(!name||!label){error.textContent='Completa el nombre y el formato.';return}
+ if(PRODUCTS.some(p=>p.name.toLowerCase()===name.toLowerCase())){
+  error.textContent='Ya existe un producto con ese nombre. Usa otro nombre o edita el existente.';return;
+ }
+ const product={id:'local-'+crypto.randomUUID(),name,category:$('#category').value,image:picture,alt:name,
+ tagline:$('#scent').value.trim(),description:$('#description').value.trim(),usage:[],visible:true,
+ sizes:[{label,price:Number($('#price').value)}],aromas:[{name:$('#scent').value.trim()||'Original',desc:'',available:true}]};
+ try{localStorage.setItem(CK,JSON.stringify([product,...PRODUCTS]))}
+ catch{error.textContent='No se pudo guardar. Comprueba el espacio del navegador o prueba con una foto más pequeña.';return}
+ PRODUCTS.unshift(product);creator.close();go('productos');
+ $('.item summary').focus();flash('Producto agregado en este navegador');
+};
