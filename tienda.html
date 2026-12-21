@@ -12,6 +12,7 @@
 <script src="js/products.js" defer></script>
 <script src="js/app.js" defer></script>
 <script src="js/payment.js" defer></script>
+<script src="js/footer.js" defer></script>
 <script src="js/cookies.js" defer></script>
 </head>
 <body>
@@ -43,12 +44,47 @@
 </main>
 <footer>
  <div class="foot-grid">
-  <div><a class="brand footer-brand" href="index.html" aria-label="Drusa, volver al inicio"><span class="nav-logo" aria-hidden="true">DRÛSA</span></a>
-   <p>Aromas que acompañan tus momentos cotidianos.</p></div>
-  <div><h3>Contacto</h3><div class="foot-links" id="contact-list"></div></div>
-  <div><h3>Información</h3><div class="foot-links"><a href="politicas.html#terminos">Términos y condiciones</a><a href="politicas.html#devoluciones">Devoluciones y reembolsos</a><a href="politicas.html#privacidad">Política de privacidad</a><a href="cuenta.html">Mi cuenta</a><a href="admin.html">Administración</a><a href="#cookie-preferences" data-cookie-settings>Preferencias de cookies</a></div></div>
+  <section class="footer-brand-column">
+   <a class="brand footer-brand" href="index.html" aria-label="Drusa, inicio"><span class="nav-logo" aria-hidden="true">DRÛSA</span></a>
+   <p>Aromas que acompañan tus momentos cotidianos.</p>
+   <h3>Síguenos</h3>
+   <div class="social-links" aria-label="Redes sociales">
+    <a data-social="instagram" aria-label="Instagram" target="_blank" rel="noopener noreferrer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="social-fill" cx="18" cy="6" r="1"/></svg></a>
+    <a data-social="facebook" aria-label="Facebook" target="_blank" rel="noopener noreferrer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h1.7V1.4A22 22 0 0 0 15.2 1C12.7 1 11 2.5 11 5.4V9H8v4h3v8z"/></svg></a>
+    <a data-social="tiktok" aria-label="TikTok" target="_blank" rel="noopener noreferrer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.4v13.6a3 3 0 1 1-2.6-3V9.1a6.4 6.4 0 1 0 6 6.4V8.6a8 8 0 0 0 4.4 1.3V6.5c-2.4-.1-4.3-2-4.4-4.5Z"/></svg></a>
+    <a data-social="whatsapp" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6a11.8 11.8 0 0 0 14-18.4ZM12 21a9 9 0 0 1-4.6-1.3l-.3-.2-3.5.9.9-3.4-.2-.4A9 9 0 1 1 12 21Zm5-6.7c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a7.3 7.3 0 0 1-2.2-1.4 8.3 8.3 0 0 1-1.5-1.9c-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4a11 11 0 0 0 4.2 3.7c.6.2 1 .4 1.4.5.6.2 1.1.1 1.5.1.5-.1 1.8-.8 2-1.5s.3-1.3.2-1.5-.3-.2-.6-.4Z"/></svg></a>
+   </div>
+  </section>
+  <section>
+   <h3>Enlaces rápidos</h3>
+   <div class="foot-links">
+    <a href="tienda.html?categoria=Aura%20Spray#tienda">Aura Spray</a>
+    <a href="tienda.html?categoria=Home%20Spray#tienda">Home Spray</a>
+    <a href="tienda.html?categoria=Velas#tienda">Velas</a>
+    <a href="tienda.html?categoria=Difusores#tienda">Difusores</a>
+    <a href="tienda.html?categoria=Complementos#tienda">Complementos</a>
+    <a href="tienda.html#tienda">Todos los productos</a>
+   </div>
+  </section>
+  <section>
+   <h3>Atención al cliente</h3>
+   <div class="foot-links">
+    <a href="index.html">Inicio</a>
+    <a href="cuenta.html">Mi cuenta</a>
+    <a href="tienda.html?abrir=bolsa#tienda">Mi bolsa</a>
+    <a href="#footer-contact-info">Contacto</a>
+    <a href="politicas.html#terminos">Términos y condiciones</a>
+    <a href="politicas.html#privacidad">Política de privacidad</a>
+    <a href="politicas.html#devoluciones">Devoluciones y reembolsos</a>
+    <a href="#cookie-preferences" data-cookie-settings>Preferencias de cookies</a>
+   </div>
+   <div class="foot-links footer-contact-info" id="footer-contact-info"></div>
+  </section>
  </div>
- <p class="foot-note">Precios en pesos chilenos. Disponibilidad y despacho por confirmar.</p>
+ <div class="footer-bottom">
+  <div class="footer-payments" id="footer-payments" aria-label="Medios de pago habilitados" hidden></div>
+  <p class="footer-copyright">© <span id="footer-year"></span> DRÛSA. Todos los derechos reservados.</p>
+ </div>
 </footer>
 <a id="wa" class="wa" target="_blank" rel="noopener" hidden>Escríbenos por WhatsApp</a>
 <dialog id="product-dialog" aria-labelledby="product-dialog-title">

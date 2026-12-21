@@ -5,6 +5,8 @@ const SITE = {
  email: '',      // ejemplo: 'contacto@drusa.cl'
  instagram: '',  // ejemplo: 'https://www.instagram.com/tu_cuenta/'
  facebook: '',
+ tiktok: '',
+ paymentMethods: [],
  shipping: ''    // ejemplo: 'Enviamos a todo Chile.' (solo si es verdad)
 };
 const PRODUCTS = [

@@ -1,4 +1,4 @@
-// Transcripciones de las tres láminas del carrusel de https://www.drusa.cl/.
+// Testimonios confirmados para mostrar en el carrusel.
 // Se conserva la valoración mostrada en cada lámina.
 (() => {
  const reviews = [
@@ -23,8 +23,6 @@
  #testimonios .signature{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:18px;border-top:1px solid #a6a9c866;font-size:15px}
  #testimonios .initial,#testimonios button{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--bg2);color:var(--accent);font:500 21px var(--serif)}
  #testimonios .reviews-buttons{display:none}
- #testimonios .reviews-note{color:var(--muted);font-size:13px;margin:18px 0 0}
- #testimonios .reviews-note a{text-decoration:underline;text-underline-offset:3px}
  @media(max-width:900px){
  #testimonios .reviews-list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none}
  #testimonios article{flex:0 0 100%;scroll-snap-align:start}
@@ -36,8 +34,7 @@
  </style>
  <div class="reviews-top"><div><p class="eyebrow">Testimonios</p><h2 id="reviews-title">Experiencias con DRÛSA</h2></div>
  <div class="reviews-buttons"><button aria-label="Testimonio anterior" type="button">←</button><span class="sr-only" aria-live="polite"></span><button aria-label="Testimonio siguiente" type="button">→</button></div></div>
- <div class="reviews-list"></div>
- <p class="reviews-note">Testimonios publicados en <a href="https://www.drusa.cl/" target="_blank" rel="noopener">drusa.cl</a>.</p>`;
+ <div class="reviews-list"></div>`;
  const list=section.querySelector('.reviews-list');
  for(const [name,title,body] of reviews){
   const card=document.createElement('article');

@@ -205,8 +205,6 @@ document.addEventListener('click', e => {
 const wa = String(SITE.whatsapp || '').replace(/\D/g, '');
 if (wa) { const w = $('#wa'); w.href = `https://wa.me/${wa}?text=${encodeURIComponent('Hola, vengo desde la página web de Drusa y quiero consultar por productos')}`; w.hidden = false; }
 if (SITE.shipping) { $('#envio p').textContent = SITE.shipping; $('#envio').hidden = false; }
-const contact = [SITE.email && `<a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>`, wa && `<a href="https://wa.me/${wa}" rel="noopener">WhatsApp +${wa}</a>`, SITE.instagram && `<a href="${esc(SITE.instagram)}" rel="noopener">Instagram</a>`, SITE.facebook && `<a href="${esc(SITE.facebook)}" rel="noopener">Facebook</a>`].filter(Boolean);
-$('#contact-list').innerHTML = contact.length ? contact.join('') : '<span>Datos de contacto por definir.</span>';
 if ($('#products')) {
  const requested = new URLSearchParams(location.search).get('categoria');
  setCategory(categories.includes(requested) ? requested : 'Todos');
@@ -221,3 +219,4 @@ if (track) {
   <div class="featured-group" aria-hidden="true">${cards.replaceAll('<a ', '<a tabindex="-1" ')}</div>`;
 }
 renderCart();
+if (new URLSearchParams(location.search).get('abrir') === 'bolsa') $('#open-cart')?.click();
