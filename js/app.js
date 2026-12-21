@@ -1,3 +1,21 @@
+// Capture image events even for cards inserted by filters or lazy loading.
+function finishImage(event) {
+ const image = event.target;
+ if (image instanceof HTMLImageElement) image.classList.remove('skeleton');
+}
+document.addEventListener('load', finishImage, true);
+document.addEventListener('error', finishImage, true);
+for (const image of document.querySelectorAll('img.skeleton')) {
+ if (image.complete) image.classList.remove('skeleton');
+}
+
+function setDetailImage(src) {
+ const image = document.querySelector('#detail-photo');
+ if (image.getAttribute('src') === src) return;
+ image.src = src;
+ image.classList.toggle('skeleton', !image.complete);
+}
+
 const $ = s => document.querySelector(s);
 const money = v => new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(v);
 const normalize = v => v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -23,7 +41,7 @@ function setCategory(c) {
  renderProducts();
 }
 $('.filters')?.addEventListener('click', e => { const b = e.target.closest('[data-category]'); if (b) setCategory(b.dataset.category); });
-$('#cat-grid').innerHTML = categories.slice(1).map(c => { const p = shown().find(x => x.category === c); return `<button class="cat" data-cat="${esc(c)}"><img src="${p.image}" alt=""><b>${esc(c)}</b><span>Ver categoría</span></button>`; }).join('');
+$('#cat-grid').innerHTML = categories.slice(1).map(c => { const p = shown().find(x => x.category === c); return `<button class="cat" data-cat="${esc(c)}"><img class="skeleton" src="${p.image}" alt=""><b>${esc(c)}</b><span>Ver categoría</span></button>`; }).join('');
 $('#cat-grid').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; if (!$('#tienda')) {
  location.href = 'tienda.html?categoria=' + encodeURIComponent(b.dataset.cat) + '#tienda';
  return;
@@ -44,7 +62,7 @@ function renderProducts() {
   const title = p.name.startsWith(p.category+' · ') ? p.name.slice(p.category.length+3) : p.name;
   return `<article class="product">
    <button type="button" class="product-open" data-detail="${esc(p.id)}" aria-haspopup="dialog">
-    <span class="product-media"><img loading="lazy" src="${esc(p.image)}" alt="">
+    <span class="product-media"><img class="skeleton" loading="lazy" src="${esc(p.image)}" alt="">
      ${off?'<span class="sold">Agotado</span>':''}</span>
     <span class="product-teaser">
      <span class="product-cat">${esc(p.category)}</span>
@@ -65,7 +83,7 @@ if (detail) {
  function update() {
   const aroma=p.aromas[s.aroma], size=p.sizes[s.size];
   const current=photo(p,aroma,s.size);
-  $('#detail-photo').src=current;
+  setDetailImage(current);
   $('#detail-photo').alt=[p.name,aroma.name,size.label].join(' · ');
   content.querySelectorAll('[data-pic]').forEach(b=>b.setAttribute('aria-pressed',images[b.dataset.pic]===current));
   $('#detail-aroma').textContent=aroma.desc || '';
@@ -126,7 +144,7 @@ if (detail) {
    const input=content.querySelector(`input[name="${kind}"][value="${index}"]`);
    if(input) input.click();
   }
-  $('#detail-photo').src=src;
+  setDetailImage(src);
   $('#detail-photo').alt=p.name+' · foto '+(Number(b.dataset.pic)+1);
   content.querySelectorAll('[data-pic]').forEach(x=>x.setAttribute('aria-pressed',x===b));
  });
@@ -205,8 +223,6 @@ document.addEventListener('click', e => {
 const wa = String(SITE.whatsapp || '').replace(/\D/g, '');
 if (wa) { const w = $('#wa'); w.href = `https://wa.me/${wa}?text=${encodeURIComponent('Hola, vengo desde la página web de Drusa y quiero consultar por productos')}`; w.hidden = false; }
 if (SITE.shipping) { $('#envio p').textContent = SITE.shipping; $('#envio').hidden = false; }
-const contact = [SITE.email && `<a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>`, wa && `<a href="https://wa.me/${wa}" rel="noopener">WhatsApp +${wa}</a>`, SITE.instagram && `<a href="${esc(SITE.instagram)}" rel="noopener">Instagram</a>`, SITE.facebook && `<a href="${esc(SITE.facebook)}" rel="noopener">Facebook</a>`].filter(Boolean);
-$('#contact-list').innerHTML = contact.length ? contact.join('') : '<span>Datos de contacto por definir.</span>';
 if ($('#products')) {
  const requested = new URLSearchParams(location.search).get('categoria');
  setCategory(categories.includes(requested) ? requested : 'Todos');
@@ -214,10 +230,11 @@ if ($('#products')) {
 const track = $('#featured-track');
 if (track) {
  const cards = categories.slice(1).map(c=>shown().find(p=>p.category===c && p.aromas.some(a=>a.available!==false))).filter(Boolean).map(p => `<a class="preview-card" href="tienda.html?categoria=${encodeURIComponent(p.category)}#tienda">
-  <img src="${esc(p.image)}" alt="${esc(p.alt)}">
+  <img class="skeleton" src="${esc(p.image)}" alt="${esc(p.alt)}">
   <span class="preview-category">${esc(p.category)}</span><strong>${esc(p.name)}</strong>
  </a>`).join('');
  track.innerHTML = `<div class="featured-group">${cards}</div>
   <div class="featured-group" aria-hidden="true">${cards.replaceAll('<a ', '<a tabindex="-1" ')}</div>`;
 }
 renderCart();
+if (new URLSearchParams(location.search).get('abrir') === 'bolsa') $('#open-cart')?.click();
