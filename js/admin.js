@@ -296,3 +296,10 @@ function monthlyReport(month,rows){
  <tbody>${rows.map(o=>`<tr>${['#'+o.id,day(o.date),o.customer.name,o.status,o.paymentStatus,money(o.totalCLP)].map(v=>'<td>'+esc(v)+'</td>').join('')}</tr>`).join('')}</tbody></table></div>`:'<p>No se registraron pedidos en este mes.</p>'}
  </section>`;
 }
+
+$('#reveal').onclick=()=>{
+ const show=$('#code').type==='password';
+ $('#code').type=show?'text':'password';
+ $('#reveal').textContent=show?'Ocultar':'Mostrar';
+ $('#reveal').setAttribute('aria-label',$('#reveal').textContent+' contraseña');
+};

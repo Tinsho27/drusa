@@ -21,7 +21,7 @@ nav button{background:none;border:0}
 .primary:hover,[aria-current=page]:hover{background:#382e50}
 .bar{margin:26px 0 18px}
 h2{font-size:26px}
-.hero,.login{border-radius:22px;background:linear-gradient(90deg,#e9e4f6 35%,#e9e4f6ed 49%,transparent 80%),url(assets/aura.jpg) right 48% / 55% auto no-repeat,#e9e4f6;padding:36px}
+.hero{border-radius:22px;background:linear-gradient(90deg,#e9e4f6 35%,#e9e4f6ed 49%,transparent 80%),url(assets/aura.jpg) right 48% / 55% auto no-repeat,#e9e4f6;padding:36px}
 .hero small{letter-spacing:2px;font-weight:bold;font-size:11px}
 .hero h2{font-size:34px;margin:12px 0 22px}
 .hero button{margin:0 6px 4px 0}
@@ -54,19 +54,14 @@ details[open] summary{border-bottom:1px solid #eee;padding-bottom:14px;margin-bo
 .aroma-row input[type=text]{flex:1}
 .danger,.err{color:#9c314b}
 #tools{margin-top:32px}
-.login{margin:5vh auto;max-width:880px;padding:48px;background-size:auto,48% auto}
-.login>*{display:block;width:48%;margin:0 0 16px}
-.login label{display:block;margin:15px 0}
-.login input{margin-top:6px}
-.login button{width:100%;background:#51406e;color:white}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:14px 22px;border-radius:18px;background:#352a48;color:white;display:none}
 #toast.visible{display:block}
 @media(max-width:850px){
 article,.stats{grid-template-columns:1fr 1fr}
 article select{grid-column:1/-1}
 .a-grid{grid-template-columns:1fr;gap:0}
-.hero,.login{padding:24px;background:#e9e4f6}
-.login>*{width:100%}
+.hero{padding:24px;background:#e9e4f6}
+
 }
 @media(max-width:560px){
 main{width:94%;padding-top:14px}
@@ -133,4 +128,23 @@ summary img{width:42px;height:42px}
  #sheet th,#sheet td{padding:7px 4px}
  thead{display:table-header-group}
  tr{break-inside:avoid}
+}
+
+.login{display:grid;grid-template-columns:53% 47%;max-width:900px;margin:clamp(16px,8vh,100px) auto;background:white;border-radius:26px;overflow:hidden;box-shadow:0 18px 60px #42335c12;border:1px solid #e7e1ef}
+.login-photo{background:#e9e4f6 url(assets/aura.jpg) center/cover}
+.access{padding:clamp(26px,4vw,56px);min-width:0}
+.access small{letter-spacing:2.4px;font-size:11px;font-weight:bold;color:#735f91;margin-bottom:12px}
+.access .muted{font-size:15px;margin:10px 0 28px}
+.access label{display:block;font-weight:600;margin:16px 0 6px}
+.access input{font-size:16px;height:50px;font-weight:400}
+#email{margin-top:6px}
+.password{position:relative}
+#code{padding-right:88px}
+#reveal{position:absolute;right:4px;top:3px;background:transparent;border:0;color:#604c80}
+.access .button{width:100%;margin-top:25px;background:#51406e;color:white;height:50px;font-size:16px}
+.access .button:hover{background:#392950}
+@media(max-width:720px){
+.login{grid-template-columns:1fr;margin:8px auto;max-width:460px}
+.login-photo{grid-row:1;height:clamp(92px,17vh,152px)}
+.access h1{font-size:30px}
 }

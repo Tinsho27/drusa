@@ -15,11 +15,11 @@
 
 <header><a href="index.html" class="logo">DRÛSA</a><a href="index.html">Ver tienda ↗</a></header>
 <main><section id="login" class="login" hidden>
-  <h1>Acceso al panel</h1><p class="muted">Espacio para gestionar productos, aromas, precios y pedidos.</p>
+  <div class="access"><small>ADMINISTRACIÓN</small><h1>Acceso al panel</h1><p class="muted">Ingresa para gestionar el catálogo y los pedidos.</p>
   
-  <form id="login-form"><label class="field">Correo<input id="email" type="email" autocomplete="username" maxlength="150" required></label>
-  <label class="field">Contraseña<input id="code" type="password" autocomplete="current-password" maxlength="200" required></label>
-  <button class="button" type="submit">Iniciar sesión</button><p id="login-error" class="err" role="alert" hidden>Correo o contraseña incorrectos.</p></form>
+  <form id="login-form"><label class="field">Correo electrónico<input placeholder="nombre@correo.cl" id="email" type="email" autocomplete="username" maxlength="150" required></label>
+  <label for="code">Contraseña</label><div class="password"><input id="code" type="password" autocomplete="current-password" maxlength="200" required><button id="reveal" type="button" aria-controls="code" aria-label="Mostrar contraseña">Mostrar</button></div>
+  <button class="button" type="submit">Iniciar sesión</button><p id="login-error" class="err" role="alert" hidden>Correo o contraseña incorrectos.</p></form></div><div class="login-photo" aria-hidden="true"></div>
  </section>
  <section id="panel" hidden>
   
