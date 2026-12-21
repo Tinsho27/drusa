@@ -37,7 +37,12 @@
    <div class="filters" role="group" aria-label="Categorías"></div>
    <label class="search"><span class="sr-only">Buscar producto, aroma o sensación</span><input id="search" type="search" placeholder="Busca un aroma…"></label>
   </div>
-  <div id="products" class="products" role="region" aria-label="Todos los productos"></div>
+  <div id="products" class="products" role="region" aria-label="Todos los productos">
+   <span role="status" class="sr-only">Cargando productos…</span>
+   <div class="product placeholder" aria-hidden="true"><div class="skeleton"></div></div>
+   <div class="product placeholder" aria-hidden="true"><div class="skeleton"></div></div>
+   <div class="product placeholder" aria-hidden="true"><div class="skeleton"></div></div>
+  </div>
   <p id="empty" hidden>No encontramos ese aroma. Prueba con otra palabra, por ejemplo «cítrico» o «rosas».</p>
  </section>
  <section class="ship" id="envio" hidden><h2>Pide desde tu casa</h2><p></p><a class="button" href="#tienda">Ver colección</a></section>

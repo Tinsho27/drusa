@@ -414,3 +414,22 @@ html:has(#product-dialog[open]){overflow:hidden}
  .sold{top:7px;left:7px;padding:3px 8px}
 }
 @media(max-width:360px){.product-teaser-action span{display:none}}
+
+/* Carga de imágenes y catálogo */
+img.skeleton, .placeholder .skeleton, .placeholder::after {
+ background:linear-gradient(105deg,var(--bg2) 35%,var(--panel) 50%,var(--bg2) 65%) 100% 0 / 300% 100%;
+ animation:drusa-loading 1.7s ease-in-out infinite;
+ color:transparent;
+}
+.product.placeholder { animation:none; pointer-events:none }
+.placeholder .skeleton { aspect-ratio:1 }
+.placeholder::after {
+ content:"";
+ margin:20px;
+ height:42px;
+ clip-path:polygon(0 0,75% 0,75% 35%,0 35%,0 70%,42% 70%,42% 100%,0 100%);
+}
+@keyframes drusa-loading { to { background-position:0 0 } }
+@media (prefers-reduced-motion:reduce) {
+ img.skeleton, .placeholder .skeleton, .placeholder::after { animation:none }
+}
