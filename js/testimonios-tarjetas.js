@@ -12,7 +12,7 @@
  section.id='testimonios';
  section.setAttribute('aria-labelledby','reviews-title');
  section.innerHTML=`<style>
- #testimonios{padding:clamp(42px,6vw,88px) 6%;color:var(--ink);background:var(--panel)}
+ #testimonios{padding:clamp(42px,6vw,88px) 6%;color:var(--ink);background:transparent}
  #testimonios .reviews-top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:28px}
  #testimonios h2{font:500 clamp(30px,4vw,52px)/1.14 var(--serif);margin:0}
  #testimonios .reviews-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
