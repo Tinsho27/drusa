@@ -106,3 +106,31 @@ summary img{width:42px;height:42px}
 .photo-box{height:130px;aspect-ratio:auto}
 #add-product{padding:8px;font-size:13px}
 }
+
+#period{display:flex;align-items:end;gap:14px;flex-wrap:wrap}
+#period p{flex-basis:100%;margin:0}
+#period input{display:block;margin-top:6px}
+#sheet{background:white;padding:clamp(14px,3vw,32px);border-radius:18px}
+#sheet h2{margin-top:20px}
+#sheet .stats>div{padding:12px;background:#f4f1fa;border-radius:12px;overflow-wrap:anywhere}
+#sheet p{color:#564e67;font-size:14px}
+.ledger{overflow:auto}
+#sheet table{border-collapse:collapse;width:100%;text-align:left}
+#sheet th,#sheet td{padding:12px 8px;border-bottom:1px solid #ded9e7;overflow-wrap:anywhere}
+#sheet th{color:#554471}
+#sheet :is(td,th):last-child{text-align:right}
+@media(max-width:600px){nav{flex-wrap:wrap}nav button{padding-inline:4px}#sheet table{min-width:690px}}
+@page{size:A4;margin:16mm}
+@media print{
+ header,nav,#view>:not(#report),#report>.bar,#toast,#tools,dialog{display:none!important}
+ body,main,#sheet{width:100%;background:white;margin:0;padding:0;font-size:10pt}
+ #sheet .stats{grid-template-columns:repeat(4,1fr);gap:4px}
+ #sheet .stats>div{border:1px solid #ddd;padding:7px}
+ #sheet strong{font-size:13pt}
+ #sheet p{font-size:9pt}
+ .ledger{overflow:visible}
+ #sheet table{min-width:0;font-size:9pt}
+ #sheet th,#sheet td{padding:7px 4px}
+ thead{display:table-header-group}
+ tr{break-inside:avoid}
+}

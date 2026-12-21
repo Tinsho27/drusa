@@ -55,7 +55,7 @@ async function refresh(){
  await loadOrders();
  if(n!==request)return;
  loading=false;
- if(tab!=='productos') render();
+ if(tab!=='productos' && tab!=='informes') render();
 }
 function go(section,filter=''){
  tab=section;
@@ -71,7 +71,7 @@ document.addEventListener('click',e=>{
 function render(){
  document.querySelectorAll('nav [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));
  $('#tools').hidden=tab!=='productos';
- $('#view').innerHTML=({resumen:overview,productos:catalog,pedidos:orderList})[tab]();
+ $('#view').innerHTML=({resumen:overview,productos:catalog,pedidos:orderList,informes:reports})[tab]();
 }
 const notice=()=>loading?'Cargando pedidos…':ordersError|| (ordersTotal>orders.length?`Últimos ${orders.length} de ${ordersTotal} pedidos`:'');
 const reload='<button id="refresh">↻ Actualizar</button>';
@@ -84,7 +84,7 @@ function overview(){
  <button class="primary" data-tab="pedidos" data-filter="Recibido">Ver pedidos nuevos →</button>
  <button data-tab="productos">Editar productos</button></section>
  <div class="stats">${[['Recibido','Por atender'],['Preparando','En preparación'],['Despachado','En camino']].map(([key,label])=>`<button data-tab="pedidos" data-filter="${key}">${label}<strong>${count(key)}</strong></button>`).join('')}
- <button data-tab="pedidos">Total sin cancelados<strong>${loading||ordersError?'—':money(orders.reduce((n,o)=>n+(o.status==='Cancelado'?0:Number(o.totalCLP)),0))}</strong></button></div>
+ <button data-tab="pedidos">Pedidos vigentes (incluye pendientes)<strong>${loading||ordersError?'—':money(orders.reduce((n,o)=>n+(o.status==='Cancelado'?0:Number(o.totalCLP)),0))}</strong></button></div>
  <div class="bar"><h2>Pedidos por atender</h2><button data-tab="pedidos">Ver todos →</button></div>
  <p role="status">${esc(notice())}</p>
  ${loading||ordersError?'':pending.slice(0,4).map(order).join('')||'<p class="empty">Estás al día. No hay pedidos nuevos.</p>'}`;
@@ -234,3 +234,65 @@ form.onsubmit=e=>{
  PRODUCTS.unshift(product);creator.close();go('productos');
  $('.item summary').focus();flash('Producto agregado en este navegador');
 };
+
+const chileDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'});
+function monthKey(date){return chileDate.format(date).slice(0,7)}
+function reports(){
+ return heading('Informes mensuales')+`
+ <form id="period" class="item">
+ <label>Mes del pedido<input type="month" name="month" value="${monthKey(new Date())}" required pattern="[0-9]{4}-(0[1-9]|1[0-2])"></label>
+ <button class="primary">Generar informe</button>
+ <p>Incluye todos los pedidos del mes, incluso los cancelados. Después puedes imprimir o guardar el informe en PDF.</p>
+ </form><div id="report" aria-live="polite"></div>`;
+}
+$('#view').addEventListener('change',e=>{
+ if(e.target.name==='month')$('#report').replaceChildren();
+});
+$('#view').addEventListener('submit',async e=>{
+ if(e.target.id!=='period')return;
+ e.preventDefault();
+ const picker=e.target.elements.month,month=picker.value,button=e.target.querySelector('button'),output=$('#report');
+ button.disabled=picker.disabled=true;
+ const found=[],seen=new Set();
+ let total;
+ try{
+  do{
+   output.textContent='Revisando pedidos… '+seen.size;
+   const {status,data}=await api('/api/admin/orders?limit=100&offset='+seen.size);
+   if(!output.isConnected)return;
+   if(status!==200||!Array.isArray(data?.orders)||!Number.isSafeInteger(Number(data.total)))throw Error();
+   total??=Number(data.total);
+   if(Number(data.total)!==total||(!data.orders.length&&seen.size<total))throw Error();
+   for(const o of data.orders){
+    if(seen.has(String(o.id))||!o.date||!Number.isFinite(Number(o.totalCLP)))throw Error();
+    seen.add(String(o.id));
+    if(monthKey(new Date(o.date))===month)found.push(o);
+   }
+  }while(seen.size<total);
+  if(seen.size!==total)throw Error();
+  output.innerHTML=monthlyReport(month,found.sort((a,b)=>new Date(a.date)-new Date(b.date)));
+  output.querySelector('button').onclick=()=>{
+   const previous=document.title;
+   document.title='Drusa-pedidos-'+month;
+   window.print();
+   document.title=previous;
+  };
+ }catch{
+  output.textContent='No pudimos comprobar todos los pedidos. Revisa tu conexión y vuelve a generar el informe.';
+ }finally{button.disabled=picker.disabled=false}
+});
+function monthlyReport(month,rows){
+ const period=new Date(month+'-01T12:00Z').toLocaleDateString('es-CL',{month:'long',year:'numeric',timeZone:'America/Santiago'});
+ const active=rows.filter(x=>x.status!=='Cancelado');
+ const sum=state=>money(active.reduce((n,x)=>n+(x.paymentStatus===state?Number(x.totalCLP):0),0));
+ const day=d=>chileDate.format(new Date(d)).split('-').reverse().join('/');
+ const metric=(label,value)=>`<div>${label}<strong>${value}</strong></div>`;
+ return `<div class="bar"><button class="primary">Imprimir o guardar PDF</button></div>
+ <section id="sheet"><div class="logo">DRÛSA</div><h2>Informe mensual de pedidos</h2>
+ <p><b>${period}</b> · Generado el ${day(new Date())} · Hora de Chile continental</p>
+ <div class="stats">${metric('Pedidos totales',rows.length)}${metric('Cancelados',rows.length-active.length)}${metric('Pagado',sum('Pagado'))}${metric('Pendiente de pago',sum('Pendiente'))}</div>
+ <p>Montos en pesos chilenos, con despacho incluido. Los importes pagados y pendientes excluyen pedidos cancelados. El mes corresponde a la fecha del pedido, no a la del pago.</p>
+ ${rows.length?`<div class="ledger"><table><thead><tr>${['Pedido','Fecha','Cliente','Estado','Pago','Total'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead>
+ <tbody>${rows.map(o=>`<tr>${['#'+o.id,day(o.date),o.customer.name,o.status,o.paymentStatus,money(o.totalCLP)].map(v=>'<td>'+esc(v)+'</td>').join('')}</tr>`).join('')}</tbody></table></div>`:'<p>No se registraron pedidos en este mes.</p>'}
+ </section>`;
+}
