@@ -39,38 +39,118 @@ function renderProducts() {
  $('#result-count').textContent = `${list.length} ${list.length === 1 ? 'producto' : 'productos'}`;
  $('#empty').hidden = list.length > 0;
  $('#products').innerHTML = list.map(p => {
-  const s = sel[p.id], off = p.aromas[s.aroma].available === false;
-  const chips = (kind, items) => items.map((t,i) => `<label class="chip"><input type="radio" name="${kind}-${p.id}" value="${i}" ${i===s[kind]?'checked':''} ${t.off?'disabled':''}><span>${esc(t.label)}${t.off?' · agotado':''}</span></label>`).join('');
+  const prices = p.sizes.map(z=>z.price);
+  const off = p.aromas.every(a=>a.available===false);
+  const title = p.name.startsWith(p.category+' · ') ? p.name.slice(p.category.length+3) : p.name;
   return `<article class="product">
-   <div class="product-media"><img loading="lazy" id="photo-${p.id}" src="${photo(p,p.aromas[s.aroma],s.size)}" alt="${esc(p.alt)}"></div>
-   <div class="product-body">
-    <p class="product-cat">${esc(p.category)}</p><h3>${esc(p.name)}</h3>
-    <p class="tagline">${esc(p.tagline)}</p><p class="desc">${esc(p.description)}</p>
-    <fieldset ${p.aromas.length===1 && !p.aromas[0].desc?"hidden":""}><legend>${esc(p.kind || "Aroma")}</legend><div class="chips">${chips('aroma', p.aromas.map(a => ({label:a.name, off:a.available === false})))}</div><p class="aroma-desc" id="ad-${p.id}">${esc(p.aromas[s.aroma].desc)}</p></fieldset>
-    <fieldset ${p.sizes.length===1 && p.sizes[0].label==="Unidad"?"hidden":""}><legend>Formato</legend><div class="chips">${chips('size', p.sizes.map(z => ({label:z.label})))}</div></fieldset>
-    <div class="buy"><strong id="price-${p.id}">${money(p.sizes[s.size].price)}</strong><button class="add-button" data-add="${p.id}" ${off?'disabled':''}>${off?'Agotado':'Agregar a la bolsa +'}</button></div>
-    <details ${p.usage.length?"":"hidden"}><summary>Cómo usarlo</summary><ul>${p.usage.map(u => `<li>${esc(u)}</li>`).join('')}</ul></details>
-   </div></article>`;
+   <button type="button" class="product-open" data-detail="${esc(p.id)}" aria-haspopup="dialog">
+    <span class="product-media"><img loading="lazy" src="${esc(p.image)}" alt="">
+     ${off?'<span class="sold">Agotado</span>':''}</span>
+    <span class="product-teaser">
+     <span class="product-cat">${esc(p.category)}</span>
+     <span class="product-title">${esc(title)}</span>
+     <span class="product-preview-price">${new Set(prices).size>1?'Desde ':''}${money(Math.min(...prices))}</span>
+     <span class="product-teaser-action">Ver producto <span aria-hidden="true">→</span></span>
+    </span>
+   </button></article>`;
  }).join('');
 }
 $('#search')?.addEventListener('input', renderProducts);
 
-$('#products')?.addEventListener('change', e => {
- const m = /^(aroma|size)-(.+)$/.exec(e.target.name || ''); if (!m) return;
- const [, kind, id] = m, p = find(id);
- sel[id][kind] = Number(e.target.value);
- $('#photo-' + id).src = photo(p,p.aromas[sel[id].aroma],sel[id].size);
- if (kind === 'aroma') $('#ad-' + id).textContent = p.aromas[sel[id].aroma].desc;
- else $('#price-' + id).textContent = money(p.sizes[sel[id].size].price);
-});
-$('#products')?.addEventListener('click', e => {
- const b = e.target.closest('[data-add]'); if (!b) return;
- const id = b.dataset.add, p = find(id), aroma = p.aromas[sel[id].aroma].name, size = sel[id].size;
- const ex = cart.find(i => i.id === id && i.aroma === aroma && i.size === size);
- if (ex) ex.qty = Math.min(99, ex.qty + 1); else cart.push({id, aroma, size, qty:1});
- save(); toast(`${p.name}${p.aromas.length>1?" · "+aroma:""} agregado a tu bolsa`);
-});
-
+const detail = $('#product-dialog');
+if (detail) {
+ const content = $('#product-dialog-content');
+ const close = $('#close-product-dialog');
+ let p, s, images;
+ function update() {
+  const aroma=p.aromas[s.aroma], size=p.sizes[s.size];
+  const current=photo(p,aroma,s.size);
+  $('#detail-photo').src=current;
+  $('#detail-photo').alt=[p.name,aroma.name,size.label].join(' · ');
+  content.querySelectorAll('[data-pic]').forEach(b=>b.setAttribute('aria-pressed',images[b.dataset.pic]===current));
+  $('#detail-aroma').textContent=aroma.desc || '';
+  $('#detail-price').textContent=money(size.price);
+  const off=aroma.available===false;
+  $('#detail-stock').textContent=off?'Agotado':'Disponible';
+  $('#detail-add').disabled=off;
+  $('#detail-add').textContent=off?'Agotado':'Agregar a la bolsa';
+  $('#detail-qty').disabled=off;
+ }
+ function options(kind,label,items,index) {
+  return `<fieldset><legend>${esc(label)}</legend><div class="chips">${items.map((item,i)=>
+   `<label class="chip"><input type="radio" name="${kind}" value="${i}" ${index===i?'checked':''} ${item.available===false?'disabled':''}><span>${esc(item.name || item.label)}${item.available===false?' · agotado':''}</span></label>`).join('')}</div></fieldset>`;
+ }
+ $('#products').addEventListener('click',e=>{
+  const card=e.target.closest('[data-detail]');
+  if(!card) return;
+  p=find(card.dataset.detail);
+  s=sel[p.id];
+  images=[...new Set([p.image,...p.aromas.map(a=>a.image),...p.sizes.map(z=>z.image)].filter(Boolean))];
+  content.innerHTML=`<div class="product-dialog-layout">
+   <div class="gallery"><img id="detail-photo" alt="">
+   ${images.length>1?`<div class="thumbs">${images.map((src,i)=>`<button type="button" data-pic="${i}" aria-label="Ver fotografía ${i+1}"><img alt="" src="${esc(src)}"></button>`).join('')}</div>`:''}</div>
+   <form class="product-dialog-info">
+    <p class="product-cat">${esc(p.category)}</p>
+    <h2 id="product-dialog-title">${esc(p.name)}</h2>
+    <div class="detail-line" aria-live="polite"><strong id="detail-price"></strong><span id="detail-stock"></span></div>
+    ${p.tagline?`<p class="tagline">${esc(p.tagline)}</p>`:''}
+    <p class="desc">${esc(p.description)}</p>
+    ${p.aromas.length>1?options('aroma',p.kind||'Aroma',p.aromas,s.aroma):''}
+    <p id="detail-aroma"></p>
+    ${p.sizes.length>1 || p.sizes[0].label!=='Unidad'?options('size','Formato',p.sizes,s.size):''}
+    <div class="buy-actions"><label class="product-quantity"><span>Cantidad</span><input id="detail-qty" type="number" inputmode="numeric" required min="1" max="99" value="1"></label>
+     <button class="add-button" id="detail-add" type="submit"></button></div>
+    <p role="alert" id="limit-msg"></p>
+    ${p.usage.length?`<details><summary>Cómo usarlo</summary><ul>${p.usage.map(u=>`<li>${esc(u)}</li>`).join('')}</ul></details>`:''}
+   </form></div>`;
+  update();
+  detail.showModal();
+  detail.scrollTop=0;
+  close.focus({preventScroll:true});
+ });
+ content.addEventListener('change',e=>{
+  if(e.target.type==='radio') {
+   s[e.target.name]=Number(e.target.value);
+   update();
+  }
+  $('#limit-msg').textContent='';
+ });
+ content.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pic]');
+  if(!b) return;
+  const src=images[b.dataset.pic];
+  const kind=p.sizes.length>1?'size':'aroma';
+  const items=kind==='size'?p.sizes:p.aromas;
+  const index=items.findIndex(x=>x.image===src && x.available!==false);
+  if(index>=0 && photo(p,p.aromas[s.aroma],s.size)!==src) {
+   const input=content.querySelector(`input[name="${kind}"][value="${index}"]`);
+   if(input) input.click();
+  }
+  $('#detail-photo').src=src;
+  $('#detail-photo').alt=p.name+' · foto '+(Number(b.dataset.pic)+1);
+  content.querySelectorAll('[data-pic]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ });
+ content.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(p.aromas[s.aroma].available===false) return;
+  const qty=$('#detail-qty').valueAsNumber, aroma=p.aromas[s.aroma].name, size=s.size;
+  const ex=cart.find(i=>i.id===p.id && i.aroma===aroma && i.size===size);
+  if((ex?.qty||0)+qty>99) {
+   $('#limit-msg').textContent='Máximo 99 unidades por variante. Ya tienes '+ex.qty+' en la bolsa.';
+   return;
+  }
+  if(ex) ex.qty+=qty;
+  else cart.push({id:p.id,aroma,size,qty});
+  save();
+  detail.close();
+  toast(`${qty} × ${p.name} en tu bolsa`);
+ });
+ close.addEventListener('click',()=>detail.close());
+ detail.addEventListener('click',e=>{
+  const r=detail.getBoundingClientRect();
+  if(e.target===detail && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)) detail.close();
+ });
+}
 function save() { try { localStorage.setItem('drusa-cart-v2', JSON.stringify(cart)); } catch {} renderCart(); $('#order-summary').hidden = true; }
 function variantLabel(p,i) {
  return [p.aromas.length>1 ? i.aroma : '',p.sizes[i.size].label].filter(Boolean).join(' · ');
